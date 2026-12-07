@@ -1163,7 +1163,7 @@
         fetchDrilldownData();
     }
 
-    let cachedHospitalName = "{{ request.user.business.name|default:'Zappcode Academy'|escapejs }}";
+    let cachedHospitalName = "{{ request.user.business.name|default:'Academy'|escapejs }}";
     let cachedAgentName = "{{ request.user.get_full_name|default:request.user.username|default:'Admissions & Support Team'|escapejs }}";
     let selectedCampaignFilter = null;
     let cachedAssignableUsers = [];
@@ -1689,7 +1689,7 @@
         const cleanMob = String(mobile || '').replace(/\D/g, '');
         const validMob = cleanMob.length === 10 ? `91${cleanMob}` : cleanMob;
         const studentName = name || 'Student';
-        const entity = cachedHospitalName || 'Zappcode Academy';
+        const entity = cachedHospitalName || 'Academy';
         const greeting = `Hello ${studentName},\n\nThank you for reaching out to ${entity}. We received your inquiry regarding our course/services (${courseOrDoctor || 'Inquiry'}). How can we assist you today?\n\nBest regards,\n${cachedAgentName}`;
         return `https://wa.me/${validMob}?text=${encodeURIComponent(greeting)}`;
     }

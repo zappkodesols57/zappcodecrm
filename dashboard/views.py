@@ -88,6 +88,8 @@ def welcome_view(request):
     from django.db.models import Count
 
     user = request.user
+    if getattr(user, "is_superuser", False) or getattr(user, "role", "") == "SUPER_ADMIN":
+        return _role_redirect(user)
     today_date = timezone.localdate()
     now = timezone.localtime()
     start_of_today = timezone.make_aware(datetime.combine(today_date, datetime.min.time()))
