@@ -898,7 +898,7 @@
     const academyContext = {
       "{student_name}": "Aman Sharma",
       "{course_name}": "Full Stack Python Development",
-      "{business_name}": "{{ biz.name|default:'Zappcode Academy'|escapejs }}",
+      "{business_name}": "{{ biz.name|default:'Academy'|escapejs }}",
       "{business_address}": "{{ biz.address|default:'IT Park Road, Nagpur'|escapejs }}",
       "{counselor_name}": "{{ request.user.get_full_name|default:request.user.username|escapejs }}",
       "{visit_date}": new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
