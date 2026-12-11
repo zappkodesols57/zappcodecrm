@@ -3643,7 +3643,8 @@ def lead_edit(request, pk):
                         link=f"/leads/{saved_lead.pk}/",
                     )
 
-            messages.success(request, f"Lead #{saved_lead.lead_code or saved_lead.pk} ({saved_lead.name}) updated and assigned successfully! ✅")
+            stg_label = saved_lead.stage.name if saved_lead.stage else "Updated"
+            messages.success(request, f"Lead #{saved_lead.lead_code or saved_lead.pk} ({saved_lead.name}) — Stage: '{stg_label}' saved successfully! ✅")
             
             send_whatsapp = request.POST.get("send_whatsapp") == "1"
             if send_whatsapp and saved_lead.mobile:
