@@ -306,10 +306,10 @@
 
         <!-- Admission Status Filter -->
         <div class="col-md-3 col-sm-4 col-12">
-          <select name="admission_status" class="form-select form-select-sm rounded-1 no-tom-select" style="border: 1px solid #ced4da !important;" onchange="this.form.submit()">
+          <select name="deal_status" class="form-select form-select-sm rounded-1 no-tom-select" style="border: 1px solid #ced4da !important;" onchange="this.form.submit()">
             <option value="">Admission Status: All</option>
-            {% for val, label in admission_status_choices %}
-            <option value="{{ val }}" {% if val in selected_admission_statuses %}selected{% endif %}>{{ label }}</option>
+            {% for val, label in deal_status_choices %}
+            <option value="{{ val }}" {% if val in selected_deal_statuses %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
         </div>
@@ -364,11 +364,11 @@
             <span class="badge badge-stage">{{ lead.stage|default:"New" }}</span>
           </td>
           <td class="px-3">
-            {% if lead.admission_status == 'WON' or lead.admission_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' %}
+            {% if lead.deal_status == 'WON' or lead.deal_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' %}
               <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>Admission Done</span>
-            {% elif lead.admission_status == 'HOLD' or lead.deal_status == 'HOLD' %}
+            {% elif lead.deal_status == 'HOLD' or lead.deal_status == 'HOLD' %}
               <span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning-subtle"><i class="fa-solid fa-pause me-1"></i>On Hold</span>
-            {% elif lead.admission_status == 'LOST' or lead.deal_status == 'LOST' or lead.admission_status == 'CANCELLED' %}
+            {% elif lead.deal_status == 'LOST' or lead.deal_status == 'LOST' or lead.deal_status == 'CANCELLED' %}
               <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle"><i class="fa-solid fa-xmark me-1"></i>Lost</span>
             {% else %}
               <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle">Open</span>

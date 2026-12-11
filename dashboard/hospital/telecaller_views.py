@@ -88,7 +88,7 @@ def _telecaller_home_internal(request):
     # CARD 4: Today's Follow-ups for User (Strictly assigned to this user)
     booked_exclude_tele = (
         Q(deal_status__in=[DealStatus.WON, DealStatus.LOST]) |
-        Q(admission_status='ADMISSION_DONE') |
+        Q(deal_status='ADMISSION_DONE') |
         Q(stage__name__icontains='Payment Done') |
         Q(stage__name__icontains='Booked') |
         Q(stage__name__icontains='Lost') |
@@ -456,7 +456,7 @@ def _telecaller_home_internal(request):
     ).exclude(
         deal_status__in=[DealStatus.WON, DealStatus.LOST]
     ).exclude(
-        admission_status__in=['ADMISSION_DONE', 'WON', 'LOST', 'CANCELLED']
+        deal_status__in=['ADMISSION_DONE', 'WON', 'LOST', 'CANCELLED']
     ).exclude(
         stage__name__icontains='Payment Done'
     ).exclude(
@@ -620,7 +620,7 @@ def _telecaller_home_internal(request):
         assigned_to=user
     ).filter(
         Q(deal_status=DealStatus.LOST) |
-        Q(admission_status__in=['LOST', 'CANCELLED', 'DROPOUT']) |
+        Q(deal_status__in=['LOST', 'CANCELLED', 'DROPOUT']) |
         Q(temperature=LeadTemperature.FREEZE) |
         Q(stage__name__icontains='lost') |
         Q(stage__name__icontains='cancel') |
@@ -779,7 +779,7 @@ def _telecaller_home_internal(request):
             from leads.models import LeadIntent
             lost_q = (
                 Q(deal_status=DealStatus.LOST)
-                | Q(admission_status__in=['LOST', 'CANCELLED', 'DROPOUT'])
+                | Q(deal_status__in=['LOST', 'CANCELLED', 'DROPOUT'])
                 | Q(temperature=LeadTemperature.FREEZE)
                 | Q(stage__name__icontains='cancel')
                 | Q(stage__name__icontains='lost')
@@ -788,7 +788,7 @@ def _telecaller_home_internal(request):
             )
             pos_q = (
                 Q(deal_status=DealStatus.WON)
-                | Q(admission_status__in=['WON', 'ADMISSION_DONE'])
+                | Q(deal_status__in=['WON', 'ADMISSION_DONE'])
                 | Q(temperature=LeadTemperature.HOT)
                 | Q(stage__name__icontains='admission done')
                 | Q(stage__name__icontains='appointment completed')
@@ -1095,7 +1095,7 @@ def telecaller_tab_data_api(request):
             Q(custom_data__appointment_status__isnull=False, custom_data__appointment_status__icontains='Book') |
             Q(custom_data__appointment_status__isnull=False, custom_data__appointment_status__icontains='Confirm') |
             Q(deal_status__in=[DealStatus.WON, DealStatus.LOST]) |
-            Q(admission_status='ADMISSION_DONE') |
+            Q(deal_status='ADMISSION_DONE') |
             (Q(custom_data__total__isnull=False) & ~Q(custom_data__total__in=['0', '0.00', '', '0.0', 0, 0.0]))
         )
         user_fu_qs = hospital_leads.filter(
@@ -1336,7 +1336,7 @@ def telecaller_tab_data_api(request):
             assigned_to=user
         ).filter(
             Q(deal_status=DealStatus.LOST) |
-            Q(admission_status__in=['LOST', 'CANCELLED', 'DROPOUT']) |
+            Q(deal_status__in=['LOST', 'CANCELLED', 'DROPOUT']) |
             Q(temperature=LeadTemperature.FREEZE) |
             Q(stage__name__icontains='lost') |
             Q(stage__name__icontains='cancel') |
@@ -1518,9 +1518,9 @@ def telecaller_search(request):
     # Conversion status
     converted_filter = request.GET.get('converted', '')
     if converted_filter == 'yes':
-        leads = leads.filter(Q(admission_status=AdmissionStatus.WON) | Q(admission_status='ADMISSION_DONE') | Q(deal_status=DealStatus.WON))
+        leads = leads.filter(Q(deal_status=AdmissionStatus.WON) | Q(deal_status='ADMISSION_DONE') | Q(deal_status=DealStatus.WON))
     elif converted_filter == 'no':
-        leads = leads.exclude(Q(admission_status=AdmissionStatus.WON) | Q(admission_status='ADMISSION_DONE') | Q(deal_status=DealStatus.WON))
+        leads = leads.exclude(Q(deal_status=AdmissionStatus.WON) | Q(deal_status='ADMISSION_DONE') | Q(deal_status=DealStatus.WON))
 
     # Handle Export (Excel & PDF)
     export_format = request.GET.get('export', '').lower()

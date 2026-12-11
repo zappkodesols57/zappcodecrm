@@ -1,0 +1,157 @@
+{% comment %}
+Reusable Global Date Range Picker Component
+Usage:
+  {% include "includes/global_date_range.html" with start_val=date_from end_val=date_to preset_val=time_filter %}
+Optional params:
+  start_name (default: "date_from")
+  end_name (default: "date_to")
+  preset_name (default: "time_filter")
+  auto_submit (default: "false")
+{% endcomment %}
+<div class="global-drp-wrap position-relative d-inline-block" data-auto-submit="{{ auto_submit|default:'false' }}">
+  <input type="hidden" name="{{ preset_name|default:'time_filter' }}" class="gdrp-preset-input" value="{{ preset_val|default:'all_time' }}">
+  <input type="hidden" name="{{ start_name|default:'date_from' }}" class="gdrp-start-input" value="{{ start_val|default:'' }}">
+  <input type="hidden" name="{{ end_name|default:'date_to' }}" class="gdrp-end-input" value="{{ end_val|default:'' }}">
+
+  <button type="button" class="btn btn-sm btn-white border rounded-3 d-flex align-items-center justify-content-between gap-2 px-3 py-2 gdrp-trigger" style="min-width: 210px; background: #fff; font-size: 0.82rem;">
+    <span class="d-flex align-items-center gap-2 text-dark">
+      <i class="fa-regular fa-calendar text-primary"></i>
+      <span class="gdrp-label">All Time</span>
+    </span>
+    <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.7rem;"></i>
+  </button>
+
+  <div class="gdrp-menu shadow-lg border rounded-3 bg-white p-2 position-absolute mt-1" style="display: none; z-index: 1060; min-width: 270px; right: 0;">
+    <div class="list-group list-group-flush mb-2 gdrp-presets" style="font-size: 0.8rem;">
+      <button type="button" class="list-group-item list-group-item-action py-1.5 px-2 rounded border-0 gdrp-opt" data-preset="all_time">All Time</button>
+      <button type="button" class="list-group-item list-group-item-action py-1.5 px-2 rounded border-0 gdrp-opt" data-preset="today">Today</button>
+      <button type="button" class="list-group-item list-group-item-action py-1.5 px-2 rounded border-0 gdrp-opt" data-preset="yesterday">Yesterday</button>
+      <button type="button" class="list-group-item list-group-item-action py-1.5 px-2 rounded border-0 gdrp-opt" data-preset="last_7_days">Last 7 Days</button>
+      <button type="button" class="list-group-item list-group-item-action py-1.5 px-2 rounded border-0 gdrp-opt" data-preset="last_30_days">Last 30 Days</button>
+      <button type="button" class="list-group-item list-group-item-action py-1.5 px-2 rounded border-0 gdrp-opt" data-preset="custom">Custom Range</button>
+    </div>
+
+    <div class="gdrp-custom-box border-top pt-2" style="display: none;">
+      <div class="row g-2 mb-2">
+        <div class="col-6">
+          <label class="form-label text-muted mb-1" style="font-size: 0.7rem;">From</label>
+          <input type="date" class="form-control form-control-sm gdrp-custom-start" max="{% now 'Y-m-d' %}" value="{{ start_val|default:'' }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label text-muted mb-1" style="font-size: 0.7rem;">To</label>
+          <input type="date" class="form-control form-control-sm gdrp-custom-end" max="{% now 'Y-m-d' %}" min="{{ start_val|default:'' }}" value="{{ end_val|default:'' }}">
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-xs btn-light border px-2 py-1 gdrp-cancel">Cancel</button>
+        <button type="button" class="btn btn-xs btn-primary px-3 py-1 gdrp-apply">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  if (window.__gdrpInitialized) return;
+  window.__gdrpInitialized = true;
+
+  function fmtDMY(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+    const [y, m, d] = iso.split('-');
+    return `${d}-${m}-${y}`;
+  }
+
+  function updateLabel(wrap) {
+    const preset = wrap.querySelector('.gdrp-preset-input').value || 'all_time';
+    const s = wrap.querySelector('.gdrp-start-input').value;
+    const e = wrap.querySelector('.gdrp-end-input').value;
+    const lbl = wrap.querySelector('.gdrp-label');
+    const map = {
+      all_time: 'All Time',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      last_7_days: 'Last 7 Days',
+      last_30_days: 'Last 30 Days'
+    };
+    if (preset === 'custom' && (s || e)) {
+      lbl.textContent = `${fmtDMY(s)} → ${fmtDMY(e)}`;
+    } else {
+      lbl.textContent = map[preset] || 'All Time';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.global-drp-wrap').forEach(updateLabel);
+  });
+
+  document.addEventListener('change', function(ev) {
+    if (ev.target.classList.contains('gdrp-custom-start')) {
+      const wrap = ev.target.closest('.global-drp-wrap');
+      const endEl = wrap.querySelector('.gdrp-custom-end');
+      if (endEl) {
+        endEl.min = ev.target.value || '';
+        if (endEl.value && ev.target.value && endEl.value < ev.target.value) {
+          endEl.value = ev.target.value;
+        }
+      }
+    }
+  });
+
+  document.addEventListener('click', function(ev) {
+    const trigger = ev.target.closest('.gdrp-trigger');
+    if (trigger) {
+      const wrap = trigger.closest('.global-drp-wrap');
+      const menu = wrap.querySelector('.gdrp-menu');
+      const isOpen = menu.style.display === 'block';
+      document.querySelectorAll('.gdrp-menu').forEach(m => m.style.display = 'none');
+      menu.style.display = isOpen ? 'none' : 'block';
+      return;
+    }
+
+    const opt = ev.target.closest('.gdrp-opt');
+    if (opt) {
+      const wrap = opt.closest('.global-drp-wrap');
+      const preset = opt.dataset.preset;
+      const customBox = wrap.querySelector('.gdrp-custom-box');
+      if (preset === 'custom') {
+        customBox.style.display = 'block';
+        return;
+      }
+      customBox.style.display = 'none';
+      wrap.querySelector('.gdrp-preset-input').value = preset;
+      wrap.querySelector('.gdrp-start-input').value = '';
+      wrap.querySelector('.gdrp-end-input').value = '';
+      updateLabel(wrap);
+      wrap.querySelector('.gdrp-menu').style.display = 'none';
+      wrap.dispatchEvent(new CustomEvent('globalDateRangeChanged', { bubbles: true, detail: { preset, start: '', end: '' } }));
+      if (wrap.dataset.autoSubmit === 'true' && wrap.closest('form')) wrap.closest('form').submit();
+      return;
+    }
+
+    const applyBtn = ev.target.closest('.gdrp-apply');
+    if (applyBtn) {
+      const wrap = applyBtn.closest('.global-drp-wrap');
+      const s = wrap.querySelector('.gdrp-custom-start').value;
+      const e = wrap.querySelector('.gdrp-custom-end').value;
+      wrap.querySelector('.gdrp-preset-input').value = 'custom';
+      wrap.querySelector('.gdrp-start-input').value = s;
+      wrap.querySelector('.gdrp-end-input').value = e;
+      updateLabel(wrap);
+      wrap.querySelector('.gdrp-menu').style.display = 'none';
+      wrap.dispatchEvent(new CustomEvent('globalDateRangeChanged', { bubbles: true, detail: { preset: 'custom', start: s, end: e } }));
+      if (wrap.dataset.autoSubmit === 'true' && wrap.closest('form')) wrap.closest('form').submit();
+      return;
+    }
+
+    const cancelBtn = ev.target.closest('.gdrp-cancel');
+    if (cancelBtn) {
+      cancelBtn.closest('.gdrp-menu').style.display = 'none';
+      return;
+    }
+
+    if (!ev.target.closest('.global-drp-wrap')) {
+      document.querySelectorAll('.gdrp-menu').forEach(m => m.style.display = 'none');
+    }
+  });
+})();
+</script>

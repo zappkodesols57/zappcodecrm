@@ -1,0 +1,16 @@
+{% comment %}
+Reusable Global Future Date Picker (Past dates disabled; Today & Future enabled)
+Usage:
+  {% include "includes/global_future_date_picker.html" with field_name="followup_date" field_id="id_followup_date" field_val=today_str is_required="true" %}
+{% endcomment %}
+<input
+  type="date"
+  name="{{ field_name|default:'date' }}"
+  {% if field_id %}id="{{ field_id }}"{% endif %}
+  class="form-control form-control-sm {{ extra_class|default:'' }}"
+  min="{% now 'Y-m-d' %}"
+  max="2099-12-31"
+  value="{{ field_val|default:'' }}"
+  {% if is_required == 'true' %}required{% endif %}
+  style="font-size: 0.82rem;"
+>

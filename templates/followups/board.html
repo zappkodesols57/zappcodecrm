@@ -187,11 +187,11 @@
                                 </div>
                             {% else %}
                                 <div>
-                                    {% if lead.admission_status == 'ADMISSION_DONE' or lead.admission_status == 'WON' %}
+                                    {% if lead.deal_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' %}
                                         <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1"><i class="fa-solid fa-check me-1"></i> Admission Done</span>
-                                    {% elif lead.admission_status == 'HOLD' %}
+                                    {% elif lead.deal_status == 'HOLD' %}
                                         <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1"><i class="fa-solid fa-pause me-1"></i> On Hold</span>
-                                    {% elif lead.admission_status == 'LOST' or lead.admission_status == 'CANCELLED' %}
+                                    {% elif lead.deal_status == 'LOST' or lead.deal_status == 'CANCELLED' %}
                                         <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1"><i class="fa-solid fa-xmark me-1"></i> Lost</span>
                                     {% else %}
                                         <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle px-2 py-1">{{ lead.stage.name|default:'Open' }}</span>

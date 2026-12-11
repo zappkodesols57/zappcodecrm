@@ -253,7 +253,7 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
         if not is_hosp_b and not request.GET.get("deal_status") and not request.GET.get("show_lost") and not request.GET.get("stage"):
             leads = leads.exclude(
                 Q(deal_status=DealStatus.LOST) |
-                Q(admission_status__in=['LOST', 'CANCELLED']) |
+                Q(deal_status__in=['LOST', 'CANCELLED']) |
                 Q(stage__name__icontains='lost') |
                 Q(stage__name__icontains='cancel') |
                 Q(temperature='FREEZE')
@@ -342,7 +342,7 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
     selected_doctors = request.GET.getlist("doctor")
     selected_assigned = request.GET.getlist("assigned_to") or request.GET.getlist("counselor") or request.GET.getlist("telecaller")
     selected_deal_statuses = request.GET.getlist("deal_status") or request.GET.getlist("status")
-    selected_admission_statuses = request.GET.getlist("admission_status")
+    selected_deal_statuses = request.GET.getlist("deal_status")
     selected_appointment_statuses = request.GET.getlist("appointment_status")
     selected_priorities = request.GET.getlist("priority")
     selected_temperatures = request.GET.getlist("temperature")
@@ -446,7 +446,7 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
                 sub_q = (
                     Q(deal_status=DealStatus.LOST) |
                     Q(temperature=LeadTemperature.FREEZE) |
-                    Q(admission_status__in=['LOST', 'CANCELLED']) |
+                    Q(deal_status__in=['LOST', 'CANCELLED']) |
                     Q(stage__name__icontains='Cancel') |
                     Q(stage__name__icontains='Lost') |
                     Q(custom_data__deal_status__icontains='Lost') |
@@ -458,7 +458,7 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
                 sub_q = (
                     Q(deal_status=DealStatus.WON) |
                     Q(deal_status__in=[DealStatus.WON, 'WON', 'Payment Done', 'PAYMENT DONE', 'PAYMENT_DONE']) |
-                    Q(admission_status__in=['WON', 'ADMISSION_DONE', 'PAYMENT_DONE']) |
+                    Q(deal_status__in=['WON', 'ADMISSION_DONE', 'PAYMENT_DONE']) |
                     (Q(custom_data__total__isnull=False) & ~Q(custom_data__total__in=['0', '0.00', '', '0.0', 0, 0.0])) |
                     (Q(custom_data__total_paid__isnull=False) & ~Q(custom_data__total_paid__in=['0', '0.00', '', '0.0', 0, 0.0])) |
                     (Q(custom_data__opd_bill__isnull=False) & ~Q(custom_data__opd_bill__in=['0', '0.00', '', '0.0', 0, 0.0])) |
@@ -540,11 +540,11 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
         leads = leads.filter(apt_q)
 
     # 7b. Admission Status filter (Academy)
-    if selected_admission_statuses:
+    if selected_deal_statuses:
         adm_q = Q()
-        for adm_val in selected_admission_statuses:
+        for adm_val in selected_deal_statuses:
             if adm_val:
-                adm_q |= Q(admission_status__iexact=adm_val) | Q(custom_data__admission_status__iexact=adm_val)
+                adm_q |= Q(deal_status__iexact=adm_val) | Q(custom_data__deal_status__iexact=adm_val)
         leads = leads.filter(adm_q)
 
     # 8. Priority & Temperature filter
@@ -651,12 +651,11 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
         )
         leads = leads.filter(
             deal_status__in=[DealStatus.OPEN, 'New', 'OPEN'],
-            admission_status__in=[AdmissionStatus.OPEN, 'OPEN', '', None],
             admission__isnull=True
         ).filter(uncontacted_filter).exclude(deal_status__in=[DealStatus.WON, DealStatus.LOST]).distinct()
     elif quick_filter in ("admission_today", "admissions", "won", "conversions"):
         admissions_filter = (
-            Q(admission_status="WON") | Q(deal_status="WON") | Q(stage__name__icontains="admission") | Q(admission__isnull=False)
+            Q(deal_status="WON") | Q(deal_status="WON") | Q(stage__name__icontains="admission") | Q(admission__isnull=False)
         )
         leads = leads.filter(admissions_filter).distinct()
     elif quick_filter == "billing_today":
@@ -712,7 +711,7 @@ def get_filtered_leads(request, base_qs=None, exclude_campaign_filter=False):
             (Q(custom_data__total__isnull=False) & ~Q(custom_data__total__in=["0", "0.00", "", "0.0", 0, 0.0])) |
             Q(admission__payments__payment_status='SUCCESS', admission__payments__amount__gt=0) |
             Q(deal_status='WON') |
-            Q(admission_status='ADMISSION_DONE')
+            Q(deal_status='ADMISSION_DONE')
         ).distinct()
 
     sort_by = request.GET.get("sort", "-created_at")
@@ -751,7 +750,7 @@ def lead_list(request):
     selected_doctors = request.GET.getlist("doctor")
     selected_assigned = request.GET.getlist("assigned_to") or request.GET.getlist("counselor") or request.GET.getlist("telecaller")
     selected_deal_statuses = request.GET.getlist("deal_status") or request.GET.getlist("status")
-    selected_admission_statuses = request.GET.getlist("admission_status")
+    selected_deal_statuses = request.GET.getlist("deal_status")
     selected_appointment_statuses = request.GET.getlist("appointment_status")
     selected_priorities = request.GET.getlist("priority")
     selected_temperatures = request.GET.getlist("temperature")
@@ -1117,7 +1116,7 @@ def lead_list(request):
         "filter_departments": filter_departments,
         "filter_doctors": filter_doctors,
         "filter_appointment_statuses": filter_appointment_statuses,
-        "admission_status_choices": adm_status_choices,
+        "deal_status_choices": adm_status_choices,
         "filter_priorities": filter_priorities,
         "deal_status_choices": DealStatus.choices,
         "selected_campaigns": selected_campaigns,
@@ -1127,7 +1126,7 @@ def lead_list(request):
         "selected_doctors": selected_doctors,
         "selected_assigned": selected_assigned,
         "selected_deal_statuses": selected_deal_statuses,
-        "selected_admission_statuses": selected_admission_statuses,
+        "selected_deal_statuses": selected_deal_statuses,
         "selected_appointment_statuses": selected_appointment_statuses,
         "selected_priorities": selected_priorities,
         "selected_temperatures": selected_temperatures,
@@ -1274,7 +1273,7 @@ def all_business_leads(request):
         "selected_hospital_id": selected_hospital_id,
         "current_sort": sort_by,
         "deal_status_choices": DealStatus.choices,
-        "admission_status_choices": AdmissionStatus.choices,
+        "deal_status_choices": AdmissionStatus.choices,
         "request_get": request.GET,
     }
 
@@ -1312,10 +1311,10 @@ def my_leads(request):
     leads = leads.filter(assigned_to=request.user)
 
     # Exclude lost/cancelled leads from My Leads list
-    if not request.GET.get("deal_status") and not request.GET.get("stage") and not request.GET.get("admission_status"):
+    if not request.GET.get("deal_status") and not request.GET.get("stage") and not request.GET.get("deal_status"):
         leads = leads.exclude(
             Q(deal_status=DealStatus.LOST) |
-            Q(admission_status__in=['LOST', 'CANCELLED']) |
+            Q(deal_status__in=['LOST', 'CANCELLED']) |
             Q(stage__name__icontains='lost') |
             Q(stage__name__icontains='cancel') |
             Q(temperature='FREEZE')
@@ -1469,14 +1468,14 @@ def my_leads(request):
     # Dropdown filters: Course, Stage, Admission Status
     selected_courses = [c for c in request.GET.getlist("course") if c.isdigit()]
     selected_stages = [s for s in request.GET.getlist("stage") if s.isdigit()]
-    selected_admission_statuses = [a.strip() for a in request.GET.getlist("admission_status") if a.strip()]
+    selected_deal_statuses = [a.strip() for a in request.GET.getlist("deal_status") if a.strip()]
 
     if selected_courses:
         leads = leads.filter(course__id__in=selected_courses)
     if selected_stages:
         leads = leads.filter(stage__id__in=selected_stages)
-    if selected_admission_statuses:
-        leads = leads.filter(admission_status__in=selected_admission_statuses)
+    if selected_deal_statuses:
+        leads = leads.filter(deal_status__in=selected_deal_statuses)
 
     # Sort
     sort_by = request.GET.get("sort", "-updated_at")
@@ -1485,7 +1484,7 @@ def my_leads(request):
     # Filter counts for badges
     active_filters_count = (
         (1 if date_preset or selected_month or selected_year or date_from or date_to else 0)
-        + len(selected_courses) + len(selected_stages) + len(selected_admission_statuses)
+        + len(selected_courses) + len(selected_stages) + len(selected_deal_statuses)
         + (1 if q else 0)
     )
 
@@ -1501,7 +1500,7 @@ def my_leads(request):
     is_hosp_user = bool(request.user.hospital or request.user.role == 'LEAD_ATTENDENT')
     courses = Course.objects.filter(is_active=True, hospital=request.user.hospital).order_by("name") if request.user.hospital else Course.objects.filter(is_active=True).order_by("name")
     stages = LeadStage.objects.filter(is_active=True, business_type__in=[LeadStage.BusinessType.HOSPITAL if is_hosp_user else LeadStage.BusinessType.ACADEMY, LeadStage.BusinessType.ALL]).order_by("order", "name")
-    admission_status_choices = AdmissionStatus.choices
+    deal_status_choices = AdmissionStatus.choices
 
     context = {
         "active": "my_leads",
@@ -1510,7 +1509,7 @@ def my_leads(request):
         "q": q,
         "courses": courses,
         "stages": stages,
-        "admission_status_choices": admission_status_choices,
+        "deal_status_choices": deal_status_choices,
         "available_years": available_years,
         "available_months": available_months,
         "date_preset": date_preset,
@@ -1526,7 +1525,7 @@ def my_leads(request):
         "active_date_label": active_date_label,
         "selected_courses": selected_courses,
         "selected_stages": selected_stages,
-        "selected_admission_statuses": selected_admission_statuses,
+        "selected_deal_statuses": selected_deal_statuses,
         "current_sort": sort_by,
         "active_filters_count": active_filters_count,
         "query_params": query_params.urlencode(),
@@ -1857,7 +1856,7 @@ def team_history(request):
         | Q(deal_status__in=['PAYMENT PENDING', 'APPROVAL PENDING'])
         | Q(stage__name__icontains='Pending')
         | Q(stage__name__icontains='Awaiting Approval')
-        | Q(admission_status__icontains='PENDING')
+        | Q(deal_status__icontains='PENDING')
     ).distinct().count()
 
     kpi_appointments = tab_leads_base.filter(
@@ -1871,20 +1870,20 @@ def team_history(request):
         Q(deal_status__in=['PAYMENT PENDING', 'PENDING PAYMENT'])
         | Q(stage__name__icontains='Payment Pending')
         | Q(stage__name__icontains='Payment - Pending')
-        | Q(admission_status='PAYMENT_PENDING')
+        | Q(deal_status='PAYMENT_PENDING')
     ).distinct().count()
 
     kpi_payment_done = tab_leads_base.filter(
         Q(deal_status__in=['PAYMENT DONE', 'WON'])
         | Q(stage__name__icontains='Payment Done')
-        | Q(admission_status__in=['WON', 'ADMISSION_DONE', 'PAYMENT_DONE'])
+        | Q(deal_status__in=['WON', 'ADMISSION_DONE', 'PAYMENT_DONE'])
     ).distinct().count()
 
     kpi_lost = tab_leads_base.filter(
         Q(deal_status=DealStatus.LOST)
         | Q(stage__name__icontains='Lost')
         | Q(stage__name__icontains='Cancelled')
-        | Q(admission_status__in=[AdmissionStatus.LOST, 'CANCELLED'])
+        | Q(deal_status__in=[AdmissionStatus.LOST, 'CANCELLED'])
     ).distinct().count()
 
     kpi_conversion_rate = round((kpi_appointments / kpi_total_leads * 100), 1) if kpi_total_leads > 0 else 0.0
@@ -1901,7 +1900,7 @@ def team_history(request):
     doc_admitted = tab_leads_base.filter(
         Q(stage__name__icontains='Admitted')
         | Q(stage__name__icontains='Admission')
-        | Q(admission_status__in=['ADMISSION_DONE', 'ADMITTED'])
+        | Q(deal_status__in=['ADMISSION_DONE', 'ADMITTED'])
         | Q(custom_data__deal_status__icontains='Admit')
     ).distinct().count()
 
@@ -1995,8 +1994,8 @@ def team_history(request):
         stage_chart_counts = [0, 0, 0, 0]
 
     # Chart 2: Deal Status Breakdown (Pie Chart: New, Open, Follow ups, Won, Lost)
-    won_leads_qs = tab_leads_base.filter(Q(deal_status=DealStatus.WON) | Q(deal_status='PAYMENT DONE') | Q(stage__name__icontains='Payment Done') | Q(admission_status=AdmissionStatus.WON))
-    lost_leads_qs = tab_leads_base.filter(Q(deal_status=DealStatus.LOST) | Q(stage__name__icontains='Lost') | Q(stage__name__icontains='Cancelled') | Q(admission_status=AdmissionStatus.LOST))
+    won_leads_qs = tab_leads_base.filter(Q(deal_status=DealStatus.WON) | Q(deal_status='PAYMENT DONE') | Q(stage__name__icontains='Payment Done') | Q(deal_status=AdmissionStatus.WON))
+    lost_leads_qs = tab_leads_base.filter(Q(deal_status=DealStatus.LOST) | Q(stage__name__icontains='Lost') | Q(stage__name__icontains='Cancelled') | Q(deal_status=AdmissionStatus.LOST))
     
     non_terminal_leads = tab_leads_base.exclude(id__in=won_leads_qs.values('id')).exclude(id__in=lost_leads_qs.values('id'))
 
@@ -2106,11 +2105,11 @@ def team_history(request):
             leads = leads.filter(Q(stage_id__in=valid_stage_ids) | Q(stage__name__in=matched_stage_names))
 
     # Admission status filter (Zappcode Academy)
-    selected_admission_statuses = request.GET.getlist("admission_status")
-    if selected_admission_statuses:
-        valid_statuses = [st for st in selected_admission_statuses if st]
+    selected_deal_statuses = request.GET.getlist("deal_status")
+    if selected_deal_statuses:
+        valid_statuses = [st for st in selected_deal_statuses if st]
         if valid_statuses:
-            leads = leads.filter(admission_status__in=valid_statuses)
+            leads = leads.filter(deal_status__in=valid_statuses)
 
     # Follow-up status filter (Pending, Rescheduled, Completed)
     selected_followup_statuses = request.GET.getlist("followup_status")
@@ -2161,7 +2160,7 @@ def team_history(request):
         if stg_norm not in seen_stage_titles:
             seen_stage_titles.add(stg_norm)
             stages.append(stg)
-    admission_status_choices = AdmissionStatus.choices
+    deal_status_choices = AdmissionStatus.choices
 
     # Academy Top Cards: user_counts and all_members_count
     all_members_count = tab_leads_base.count() if not is_hospital_business else 0
@@ -2202,9 +2201,9 @@ def team_history(request):
         s_obj = stages.filter(id=int(sid)).first() if str(sid).isdigit() else None
         if s_obj:
             active_filter_items.append({"key": "stage", "label": f"Stage: {s_obj.name}", "value": sid})
-    for adm in selected_admission_statuses:
-        adm_lbl = dict(admission_status_choices).get(adm, adm)
-        active_filter_items.append({"key": "admission_status", "label": f"Admission: {adm_lbl}", "value": adm})
+    for adm in selected_deal_statuses:
+        adm_lbl = dict(deal_status_choices).get(adm, adm)
+        active_filter_items.append({"key": "deal_status", "label": f"Admission: {adm_lbl}", "value": adm})
     fu_map = {"PENDING": "Follow up Pending", "RESCHEDULED": "Follow up Rescheduled", "COMPLETED": "Follow up Completed"}
     for fst in selected_followup_statuses:
         active_filter_items.append({"key": "followup_status", "label": fu_map.get(fst.upper(), fst), "value": fst})
@@ -2223,7 +2222,7 @@ def team_history(request):
                 "Mobile": lead.mobile,
                 "Course": lead.course.name if lead.course else "",
                 "Stage": lead.stage.name if lead.stage else "New",
-                "Admission Status": lead.get_admission_status_display() if hasattr(lead, "get_admission_status_display") and lead.admission_status else (lead.admission_status or "Open"),
+                "Admission Status": lead.get_deal_status_display() if hasattr(lead, "get_deal_status_display") and lead.deal_status else (lead.deal_status or "Open"),
                 "Temperature": lead.get_temperature_display() if hasattr(lead, "get_temperature_display") and lead.temperature else (lead.temperature or ""),
                 "Assigned Attendant / Staff": lead.assigned_to.get_full_name() if lead.assigned_to else (lead.assigned_to.username if lead.assigned_to else "Unassigned"),
                 "City / Location": lead.location or lead.city or "",
@@ -2309,7 +2308,7 @@ def team_history(request):
         # Academy & General filters
         "courses": courses,
         "stages": stages,
-        "admission_status_choices": admission_status_choices,
+        "deal_status_choices": deal_status_choices,
         "followup_status_choices": followup_status_choices,
         "selected_followup_statuses": selected_followup_statuses,
         "date_preset": date_preset,
@@ -2318,7 +2317,7 @@ def team_history(request):
         "active_date_label": active_date_label,
         "selected_courses": selected_courses,
         "selected_stages": selected_stages,
-        "selected_admission_statuses": selected_admission_statuses,
+        "selected_deal_statuses": selected_deal_statuses,
         "active_filter_items": active_filter_items,
         "active_filters_count": len(active_filter_items),
         # Academy specific header cards & user filter
@@ -2358,7 +2357,7 @@ def lost_leads(request):
     # Scoped strictly to Lost / Cancelled leads (either stage is Lost/Cancelled or Deal Status is Lost)
     lost_q = (
         Q(deal_status=DealStatus.LOST) |
-        Q(admission_status__in=['LOST', 'CANCELLED', 'DROPOUT']) |
+        Q(deal_status__in=['LOST', 'CANCELLED', 'DROPOUT']) |
         Q(stage__name__icontains='lost') |
         Q(stage__name__icontains='cancel')
     )
@@ -2589,19 +2588,19 @@ def user_performance_analysis(request, user_id):
     total_leads_count = leads.count()
     won_leads_count = leads.filter(
         Q(deal_status=DealStatus.WON)
-        | Q(admission_status=AdmissionStatus.WON)
-        | Q(admission_status='ADMISSION_DONE')
+        | Q(deal_status=AdmissionStatus.WON)
+        | Q(deal_status='ADMISSION_DONE')
         | Q(deal_status="BOOKING CONFIRMED")
         | Q(deal_status="PAYMENT DONE")
     ).distinct().count()
 
     lost_leads_count = leads.filter(
-        Q(deal_status=DealStatus.LOST) | Q(admission_status=AdmissionStatus.LOST) | Q(admission_status='CANCELLED')
+        Q(deal_status=DealStatus.LOST) | Q(deal_status=AdmissionStatus.LOST) | Q(deal_status='CANCELLED')
     ).count()
 
     open_leads_count = leads.filter(
         deal_status=DealStatus.OPEN
-    ).exclude(Q(admission_status=AdmissionStatus.WON) | Q(admission_status='ADMISSION_DONE')).count()
+    ).exclude(Q(deal_status=AdmissionStatus.WON) | Q(deal_status='ADMISSION_DONE')).count()
 
     conversion_rate = round((won_leads_count / total_leads_count * 100), 1) if total_leads_count > 0 else 0.0
 
@@ -2636,10 +2635,10 @@ def user_performance_analysis(request, user_id):
         }
     else:
         status_counts = {
-            "Open Leads": leads.filter(deal_status=DealStatus.OPEN).exclude(admission_status=AdmissionStatus.WON).count(),
-            "Admissions Won": leads.filter(admission_status=AdmissionStatus.WON).count(),
-            "On Hold": leads.filter(Q(deal_status=DealStatus.HOLD) | Q(admission_status=AdmissionStatus.HOLD)).count(),
-            "Lost": leads.filter(Q(deal_status=DealStatus.LOST) | Q(admission_status=AdmissionStatus.LOST)).count(),
+            "Open Leads": leads.filter(deal_status=DealStatus.OPEN).exclude(deal_status=AdmissionStatus.WON).count(),
+            "Admissions Won": leads.filter(deal_status=AdmissionStatus.WON).count(),
+            "On Hold": leads.filter(Q(deal_status=DealStatus.HOLD) | Q(deal_status=AdmissionStatus.HOLD)).count(),
+            "Lost": leads.filter(Q(deal_status=DealStatus.LOST) | Q(deal_status=AdmissionStatus.LOST)).count(),
         }
 
     # 4. Day-wise or Month-wise Performance Trend
@@ -2659,7 +2658,7 @@ def user_performance_analysis(request, user_id):
             trend_counts.append(day_leads.count())
             day_won = day_leads.filter(
                 Q(deal_status=DealStatus.WON)
-                | Q(admission_status=AdmissionStatus.WON)
+                | Q(deal_status=AdmissionStatus.WON)
                 | Q(deal_status="BOOKING CONFIRMED")
                 | Q(deal_status="PAYMENT DONE")
             ).count()
@@ -2686,7 +2685,7 @@ def user_performance_analysis(request, user_id):
             trend_counts.append(m_leads.count())
             m_won = m_leads.filter(
                 Q(deal_status=DealStatus.WON)
-                | Q(admission_status=AdmissionStatus.WON)
+                | Q(deal_status=AdmissionStatus.WON)
                 | Q(deal_status="BOOKING CONFIRMED")
                 | Q(deal_status="PAYMENT DONE")
             ).count()
@@ -2879,7 +2878,7 @@ def lead_add(request):
                 elif stage_name in ("admission & payment", "admission done", "payment done"):
                     lead.deal_status = DealStatus.WON
                     lead.temperature = LeadTemperature.HOT
-                    lead.admission_status = AdmissionStatus.WON
+                    lead.deal_status = AdmissionStatus.WON
                     if balance_val > 0:
                         stg_obj = LeadStage.objects.filter(name__iexact="Payment Pending", is_active=True).first()
                         if stg_obj:
@@ -3372,7 +3371,7 @@ def lead_edit(request, pk):
             has_call_interaction = has_call_remarks or has_call_dates
             is_won = False
             try:
-                is_won = saved_lead.deal_status == DealStatus.WON or saved_lead.admission_status == AdmissionStatus.WON or bool(cd.get('total') and float(cd.get('total') or 0) > 0)
+                is_won = saved_lead.deal_status == DealStatus.WON or saved_lead.deal_status == AdmissionStatus.WON or bool(cd.get('total') and float(cd.get('total') or 0) > 0)
                 if is_lead_hospital_type:
                     # --- HOSPITAL LEAD STAGE RESOLUTION ---
                     if is_won:
@@ -3381,7 +3380,7 @@ def lead_edit(request, pk):
                         if won_stage:
                             saved_lead.stage = won_stage
                         saved_lead.deal_status = DealStatus.WON
-                        saved_lead.admission_status = AdmissionStatus.WON
+                        saved_lead.deal_status = AdmissionStatus.WON
                         cd['deal_status'] = 'Won (Payment Done)'
                         cd['appointment_status'] = cd.get('appointment_status') or 'Payment Done'
                         saved_lead.custom_data = cd
@@ -3431,7 +3430,7 @@ def lead_edit(request, pk):
                         if won_stage:
                             saved_lead.stage = won_stage
                         saved_lead.deal_status = DealStatus.WON
-                        saved_lead.admission_status = AdmissionStatus.WON
+                        saved_lead.deal_status = AdmissionStatus.WON
                         cd['deal_status'] = 'Won (Admission Done)'
                         saved_lead.custom_data = cd
                     elif cd.get('deal_status') or cd.get('stage'):
@@ -3490,7 +3489,7 @@ def lead_edit(request, pk):
                 # Hospital Lead Save: If Follow-up scheduled or Stage moved to Follow-up, revive from Lost
                 if "follow" in stage_name or custom_fup:
                     saved_lead.deal_status = DealStatus.OPEN
-                    saved_lead.admission_status = AdmissionStatus.OPEN
+                    saved_lead.deal_status = AdmissionStatus.OPEN
                     if not saved_lead.stage or "lost" in (saved_lead.stage.name or "").lower() or "cancel" in (saved_lead.stage.name or "").lower():
                         fu_stg = (
                             LeadStage.objects.filter(name__iexact="Follow up", is_active=True).first()
@@ -4004,7 +4003,7 @@ def lead_detail(request, pk):
     stages = LeadStage.objects.filter(is_active=True, business_type__in=[b_type, LeadStage.BusinessType.ALL]).order_by("order", "name")
     temperatures = LeadTemperature.choices
     deal_statuses = DealStatus.choices
-    admission_statuses = AdmissionStatus.choices
+    deal_statuses = AdmissionStatus.choices
 
     courses_qs = Course.objects.filter(is_active=True, hospital=lead.business) if lead.business else Course.objects.filter(is_active=True)
     course_data = {
@@ -4035,7 +4034,7 @@ def lead_detail(request, pk):
         "course_data_json": json.dumps(course_data),
         "temperatures": temperatures,
         "deal_statuses": deal_statuses,
-        "admission_statuses": admission_statuses,
+        "deal_statuses": deal_statuses,
         "today": timezone.localdate(),
         "employees": employees,
         "managers": managers,
@@ -4356,7 +4355,7 @@ def add_followup(request, pk):
         # Check if the lead is in a terminal state (Lost or Payment Done / Won)
         is_lost_or_cancelled = (
             lead.deal_status == DealStatus.LOST or
-            lead.admission_status in ['LOST', 'CANCELLED', 'DROPOUT'] or
+            lead.deal_status in ['LOST', 'CANCELLED', 'DROPOUT'] or
             lead.temperature == LeadTemperature.FREEZE or
             (lead.stage and any(term in lead.stage.name.lower() for term in ['lost', 'cancel'])) or
             any(term in str((lead.custom_data or {}).get('deal_status', '')).lower() for term in ['lost', 'cancel']) or
@@ -4365,7 +4364,7 @@ def add_followup(request, pk):
 
         is_payment_done = (
             lead.deal_status == DealStatus.WON or
-            lead.admission_status == 'ADMISSION_DONE' or
+            lead.deal_status == 'ADMISSION_DONE' or
             (lead.stage and any(term in lead.stage.name.lower() for term in ['payment done', 'booked', 'won'])) or
             'payment done' in str((lead.custom_data or {}).get('deal_status', '')).lower() or
             'payment done' in str((lead.custom_data or {}).get('appointment_status', '')).lower() or
@@ -4377,7 +4376,7 @@ def add_followup(request, pk):
 
         if is_lost_or_cancelled:
             # OPTION 2: Re-open the same lead directly into a new active lifecycle (no cloning)
-            # Re-assign to current user, set deal_status=OPEN, admission_status=OPEN, stage=Follow up,
+            # Re-assign to current user, set deal_status=OPEN, deal_status=OPEN, stage=Follow up,
             # clear cancellation/lost flags so it drops out of Lost tab and enters active Follow-up count.
             fu_stage = (
                 LeadStage.objects.filter(hospital=lead.hospital, name__iexact='Follow Up Pending', is_active=True).first()
@@ -4396,7 +4395,7 @@ def add_followup(request, pk):
 
             lead.custom_data = clean_custom_data
             lead.deal_status = DealStatus.OPEN
-            lead.admission_status = AdmissionStatus.OPEN
+            lead.deal_status = AdmissionStatus.OPEN
             if fu_stage:
                 lead.stage = fu_stage
             lead.assigned_to = request.user
@@ -4529,7 +4528,7 @@ def update_followup_status(request, pk, fu_id):
             if new_temp in LeadTemperature.values:
                 lead.temperature = new_temp
             st_name = (lead.stage.name if lead.stage else "").strip().lower()
-            adm_st = str(lead.admission_status or "").strip().upper()
+            adm_st = str(lead.deal_status or "").strip().upper()
             cd = lead.custom_data or {}
             cd_ds = str(cd.get("deal_status") or "").strip().lower()
 
@@ -4546,7 +4545,7 @@ def update_followup_status(request, pk, fu_id):
                     lead.stage = lost_stage
                 lead.deal_status = DealStatus.LOST
                 if adm_st not in ("CANCELLED", "LOST"):
-                    lead.admission_status = AdmissionStatus.LOST
+                    lead.deal_status = AdmissionStatus.LOST
             elif lead.is_academy_industry:
                 adm = getattr(lead, "admission", None)
                 pending_amt = None
@@ -4829,7 +4828,7 @@ def lead_quick_update_stage(request, pk):
     if request.method == "POST":
         new_stage_id = request.POST.get("stage")
         new_temp = request.POST.get("temperature")
-        new_admission_status = request.POST.get("admission_status")
+        new_deal_status = request.POST.get("deal_status")
         new_deal_status = request.POST.get("deal_status")
         new_intent_level = request.POST.get("intent_level")
 
@@ -4841,9 +4840,9 @@ def lead_quick_update_stage(request, pk):
         if new_temp in LeadTemperature.values:
             lead.temperature = new_temp
 
-        if new_admission_status in AdmissionStatus.values:
-            lead.admission_status = new_admission_status
-            if new_admission_status == AdmissionStatus.LOST:
+        if new_deal_status in AdmissionStatus.values:
+            lead.deal_status = new_deal_status
+            if new_deal_status == AdmissionStatus.LOST:
                 if lead.is_academy_industry:
                     lead.temperature = LeadTemperature.FREEZE
                     cancelled_stage = (
@@ -4854,10 +4853,10 @@ def lead_quick_update_stage(request, pk):
                     if cancelled_stage:
                         lead.stage = cancelled_stage
                 lead.deal_status = DealStatus.LOST
-            elif new_admission_status == AdmissionStatus.WON:
+            elif new_deal_status == AdmissionStatus.WON:
                 lead.deal_status = DealStatus.WON
                 lead.temperature = LeadTemperature.HOT
-            elif new_admission_status == AdmissionStatus.OPEN:
+            elif new_deal_status == AdmissionStatus.OPEN:
                 lead.deal_status = DealStatus.OPEN
                 lead.temperature = LeadTemperature.WARM
 
@@ -5040,7 +5039,7 @@ def bulk_action(request):
                     lead.is_archived = True
                 elif stg_lower in ("lost", "cancelled", "dropout", "rejected", "not interested", "closed lost"):
                     lead.deal_status = DealStatus.LOST
-                    lead.admission_status = "LOST"
+                    lead.deal_status = "LOST"
                     lead.temperature = LeadTemperature.FREEZE
                     lead.intent_level = LeadIntent.NOT_INTERESTED
                     if not lead.custom_data:
@@ -5048,7 +5047,7 @@ def bulk_action(request):
                     lead.custom_data["deal_status"] = "Lost"
                 elif stg_lower in ("payment done", "admission done", "ipd done", "closed won", "won"):
                     lead.deal_status = DealStatus.WON
-                    lead.admission_status = "WON"
+                    lead.deal_status = "WON"
                     if not lead.custom_data:
                         lead.custom_data = {}
                     lead.custom_data["deal_status"] = "Won"
@@ -5064,12 +5063,12 @@ def bulk_action(request):
                     lead.is_archived = True
                 elif stg_lower in ("lost", "cancelled", "dropout", "rejected", "not interested", "closed lost"):
                     lead.deal_status = DealStatus.LOST
-                    lead.admission_status = "LOST"
+                    lead.deal_status = "LOST"
                     lead.temperature = LeadTemperature.FREEZE
                     lead.intent_level = LeadIntent.NOT_INTERESTED
                 elif stg_lower in ("payment done", "admission done", "ipd done", "closed won", "won"):
                     lead.deal_status = DealStatus.WON
-                    lead.admission_status = "WON"
+                    lead.deal_status = "WON"
                 lead.save()
             Activity.objects.create(
                 lead=lead,

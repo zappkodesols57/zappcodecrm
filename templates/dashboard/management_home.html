@@ -617,12 +617,12 @@
             <option value="HOLD" {% if request_get.deal_status == "HOLD" %}selected{% endif %}>Hold</option>
           </select>
           {% else %}
-          <select name="admission_status" class="form-select form-select-sm">
+          <select name="deal_status" class="form-select form-select-sm">
             <option value="">All Admission Statuses</option>
-            <option value="OPEN" {% if request_get.admission_status == "OPEN" or request_get.deal_status == "OPEN" %}selected{% endif %}>Open</option>
-            <option value="HOLD" {% if request_get.admission_status == "HOLD" or request_get.deal_status == "HOLD" %}selected{% endif %}>Hold</option>
-            <option value="WON" {% if request_get.admission_status == "WON" or request_get.deal_status == "WON" %}selected{% endif %}>Won</option>
-            <option value="LOST" {% if request_get.admission_status == "LOST" or request_get.deal_status == "LOST" %}selected{% endif %}>Lost</option>
+            <option value="OPEN" {% if request_get.deal_status == "OPEN" or request_get.deal_status == "OPEN" %}selected{% endif %}>Open</option>
+            <option value="HOLD" {% if request_get.deal_status == "HOLD" or request_get.deal_status == "HOLD" %}selected{% endif %}>Hold</option>
+            <option value="WON" {% if request_get.deal_status == "WON" or request_get.deal_status == "WON" %}selected{% endif %}>Won</option>
+            <option value="LOST" {% if request_get.deal_status == "LOST" or request_get.deal_status == "LOST" %}selected{% endif %}>Lost</option>
           </select>
           {% endif %}
         </div>
@@ -2019,7 +2019,7 @@
       activeChips.push({ key: 'status', label: `Status: ${tableHeaderFilters.status}` });
       filtered = filtered.filter(l => {
         const st = (l.appointment_status || l.status || 'Open').toLowerCase().trim();
-        const adm = (l.admission_status || '').toLowerCase().trim();
+        const adm = (l.deal_status || '').toLowerCase().trim();
         return st === selSt || adm === selSt;
       });
     }
@@ -2446,7 +2446,7 @@
 
       // Status / Admission Representation
       let statusAdmissionHtml = statusBadge;
-      if (!lead.is_hospital && lead.admission_status && lead.admission_status !== 'Not Applied') {
+      if (!lead.is_hospital && lead.deal_status && lead.deal_status !== 'Not Applied') {
       // Column 3: Source rendering
       let sourceColumnHtml = '';
       if (currentMode === 'all') {
@@ -2494,8 +2494,8 @@
 
       // Column 7: Status / Admission Representation
       let statusAdmissionHtml = statusBadge;
-      if (!lead.is_hospital && lead.admission_status && lead.admission_status !== 'Not Applied' && lead.admission_status !== 'None') {
-        statusAdmissionHtml += `<div class="mt-1"><span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size: 0.68rem;">${lead.admission_status}</span></div>`;
+      if (!lead.is_hospital && lead.deal_status && lead.deal_status !== 'Not Applied' && lead.deal_status !== 'None') {
+        statusAdmissionHtml += `<div class="mt-1"><span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size: 0.68rem;">${lead.deal_status}</span></div>`;
       }
 
       // Column 8: Assigned To / Telecaller with Quick Reassign Dropdown (if user has permissions)

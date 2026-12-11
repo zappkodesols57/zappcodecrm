@@ -13,4 +13,4 @@ def _admission_activity(sender, instance, created, **kwargs):
             description=f"Admission created for {instance.course}. Final fee ₹{instance.final_fee}",
         )
         Lead = instance.lead.__class__
-        Lead.objects.filter(pk=instance.lead_id).update(admission_status="ADMISSION_DONE", deal_status="WON")
+        Lead.objects.filter(pk=instance.lead_id).update(deal_status="WON")

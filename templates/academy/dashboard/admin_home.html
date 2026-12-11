@@ -422,7 +422,7 @@
             style="border-color: #E5E7EB !important; height: 36px; border-radius: 8px;">
             <option value="">All Statuses</option>
             {% for st_val, st_lbl in status_choices %}
-            <option value="{{ st_val }}" {% if request_get.status == st_val or request_get.admission_status == st_val or request_get.deal_status == st_val %}selected{% endif %}>{{ st_lbl }}</option>
+            <option value="{{ st_val }}" {% if request_get.status == st_val or request_get.deal_status == st_val or request_get.deal_status == st_val %}selected{% endif %}>{{ st_lbl }}</option>
             {% endfor %}
           </select>
         </div>
@@ -799,21 +799,21 @@
             </span>
           </td>
           <td>
-            {% if lead.admission_status == 'WON' or lead.admission_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' %}
+            {% if lead.deal_status == 'WON' or lead.deal_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' %}
             <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle">
               <i class="fa-solid fa-check me-1"></i>Won / Enrolled
             </span>
-            {% elif lead.admission_status == 'LOST' or lead.deal_status == 'LOST' or lead.temperature == 'FREEZE' %}
+            {% elif lead.deal_status == 'LOST' or lead.deal_status == 'LOST' or lead.temperature == 'FREEZE' %}
             <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle">
               <i class="fa-solid fa-xmark me-1"></i>Lost
             </span>
-            {% elif lead.admission_status == 'HOLD' %}
+            {% elif lead.deal_status == 'HOLD' %}
             <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle">
               Hold
             </span>
             {% else %}
             <span class="badge bg-info bg-opacity-10 text-info border border-info-subtle">
-              {{ lead.admission_status|default:lead.deal_status|default:"Open" }}
+              {{ lead.deal_status|default:lead.deal_status|default:"Open" }}
             </span>
             {% endif %}
           </td>

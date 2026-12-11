@@ -48,7 +48,7 @@ def _followup_activity(sender, instance, created, **kwargs):
 
     # Industry-specific follow-up stage progression
     st_name = (lead.stage.name if lead.stage else "").strip().lower()
-    adm_st = str(lead.admission_status or "").strip().upper()
+    adm_st = str(lead.deal_status or "").strip().upper()
     cd = lead.custom_data or {}
     cd_ds = str(cd.get("deal_status") or "").strip().lower()
 
@@ -68,8 +68,8 @@ def _followup_activity(sender, instance, created, **kwargs):
         update_kwargs["deal_status"] = DealStatus.LOST
         if adm_st not in ("CANCELLED", "LOST"):
             from leads.models import AdmissionStatus
-            lead.admission_status = AdmissionStatus.LOST
-            update_kwargs["admission_status"] = AdmissionStatus.LOST
+            lead.deal_status = AdmissionStatus.LOST
+            update_kwargs["deal_status"] = AdmissionStatus.LOST
 
     elif lead.is_academy_industry:
         if instance.followup_status == 'COMPLETED':

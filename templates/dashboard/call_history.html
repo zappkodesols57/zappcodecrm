@@ -154,7 +154,7 @@
                                     <div class="small text-muted mt-1">{{ lead.custom_data.appo_booked_date }}</div>
                                 {% endif %}
                             {% else %}
-                                {% if lead.admission_status == 'ADMISSION_DONE' %}
+                                {% if lead.deal_status == 'ADMISSION_DONE' %}
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1"><i class="fa-solid fa-check me-1"></i> Done</span>
                                 {% else %}
                                     <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle px-2 py-1">{{ lead.stage.name|default:lead.get_deal_status_display }}</span>

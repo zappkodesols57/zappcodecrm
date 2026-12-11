@@ -1777,7 +1777,7 @@
             const selSt = tableHeaderFilters.status.toLowerCase().trim();
             filtered = filtered.filter(l => {
                 const st = (l.appointment_status || l.status || 'Open').toLowerCase().trim();
-                const adm = (l.admission_status || '').toLowerCase().trim();
+                const adm = (l.deal_status || '').toLowerCase().trim();
                 return st === selSt || adm === selSt;
             });
         }
@@ -1964,7 +1964,7 @@
             const displaySt = item.appointment_status || item.status || item.stage || 'Open';
             let statusBadge = `<span class="badge bg-light text-dark border">${displaySt}</span>`;
             const stLower = displaySt.toLowerCase();
-            if (item.is_booked || stLower.includes('book') || (item.admission_status && item.admission_status.toLowerCase().includes('done')) || stLower.includes('payment done') || stLower.includes('won')) {
+            if (item.is_booked || stLower.includes('book') || (item.deal_status && item.deal_status.toLowerCase().includes('done')) || stLower.includes('payment done') || stLower.includes('won')) {
                 statusBadge = `<span class="badge bg-success text-white"><i class="fa-solid fa-check me-1"></i>${item.is_hospital ? 'Payment Done' : 'Enrolled / Done'}</span>`;
             } else if (stLower.includes('confirm')) {
                 statusBadge = `<span class="badge bg-primary text-white"><i class="fa-solid fa-calendar-check me-1"></i>Confirmed</span>`;

@@ -3170,7 +3170,7 @@ Analytics Dashboard{% endif %}{% endblock %}
             activeChips.push({ key: 'status', label: `Status: ${tableHeaderFilters.status}` });
             filtered = filtered.filter(l => {
                 const st = (l.appointment_status || l.status || 'Open').toLowerCase().trim();
-                const adm = (l.admission_status || '').toLowerCase().trim();
+                const adm = (l.deal_status || '').toLowerCase().trim();
                 return st === selSt || adm === selSt;
             });
         }
@@ -3559,8 +3559,8 @@ Analytics Dashboard{% endif %}{% endblock %}
 
             // Status / Admission Representation
             let statusAdmissionHtml = statusBadge;
-            if (!lead.is_hospital && lead.admission_status && lead.admission_status !== 'Not Applied') {
-                statusAdmissionHtml += `<div class="mt-1"><span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size: 0.68rem;"><i class="ph ph-student me-1"></i>${lead.admission_status}</span></div>`;
+            if (!lead.is_hospital && lead.deal_status && lead.deal_status !== 'Not Applied') {
+                statusAdmissionHtml += `<div class="mt-1"><span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size: 0.68rem;"><i class="ph ph-student me-1"></i>${lead.deal_status}</span></div>`;
             }
 
             // Assigned To with Quick Reassign Dropdown (if user has permissions and not opd_booked)

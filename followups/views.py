@@ -111,9 +111,9 @@ def _board(request, leads, active, title, date_info=None):
         elif selected_status in ("COMPLETED", "DONE"):
             leads = leads.filter(latest_followup_st=FollowUpStatus.COMPLETED)
 
-    selected_admission_status = request.GET.get("admission_status", "").strip().upper()
-    if selected_admission_status:
-        leads = leads.filter(Q(admission_status=selected_admission_status) | Q(deal_status=selected_admission_status))
+    selected_deal_status = request.GET.get("deal_status", "").strip().upper()
+    if selected_deal_status:
+        leads = leads.filter(Q(deal_status=selected_deal_status) | Q(deal_status=selected_deal_status))
 
     selected_temperature = request.GET.get("temperature", "").strip().upper()
     if selected_temperature:
@@ -204,7 +204,7 @@ def _board(request, leads, active, title, date_info=None):
         "selected_course_id": selected_course_id,
         "selected_stage_id": selected_stage_id,
         "selected_status": selected_status,
-        "selected_admission_status": selected_admission_status,
+        "selected_deal_status": selected_deal_status,
         "selected_temperature": selected_temperature,
         "is_global_admin": is_global_admin,
         "available_businesses": available_businesses,

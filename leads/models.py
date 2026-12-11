@@ -735,7 +735,7 @@ class Lead(models.Model):
     )
     stage = models.ForeignKey(LeadStage, on_delete=models.PROTECT, related_name="leads")
     deal_status = models.CharField(max_length=20, choices=DealStatus.choices, default=DealStatus.OPEN, db_index=True)
-    admission_status = models.CharField(max_length=20, choices=AdmissionStatus.choices, default=AdmissionStatus.OPEN)
+
     inquiry_date = models.DateField(default=timezone.localdate, db_index=True)
 
     # CURRENT attribution (can evolve / be corrected — history kept via AuditLog)
@@ -1062,7 +1062,7 @@ class Lead(models.Model):
 
         cd = self.custom_data or {}
         tot = self.total_billed_amount
-        adm_st = str(self.admission_status or "").strip().upper()
+        adm_st = str(self.deal_status or "").strip().upper()
         appt_st = str(cd.get("appointment_status") or "").strip().upper()
         raw_ds = str(cd.get("deal_status") or "").strip().upper()
 
@@ -1133,7 +1133,7 @@ class Lead(models.Model):
         6. Default -> NORMAL_INTERESTED.
         """
         st_name = (self.stage.name if self.stage_id and self.stage else "").strip().lower()
-        adm_st = str(self.admission_status or "").strip().upper()
+        adm_st = str(self.deal_status or "").strip().upper()
         cd = self.custom_data or {}
         appt_st = str(cd.get("appointment_status") or "").strip().lower()
         raw_ds = str(cd.get("deal_status") or "").strip().lower()
@@ -1217,7 +1217,7 @@ class Lead(models.Model):
         """
         if self.is_academy_industry:
             st_name = (self.stage.name if self.stage_id and self.stage else "").strip().lower()
-            adm_st = str(self.admission_status or "").strip().upper()
+            adm_st = str(self.deal_status or "").strip().upper()
             cd = self.custom_data or {}
             cd_ds = str(cd.get("deal_status") or "").strip().upper()
 
@@ -1319,7 +1319,7 @@ class Lead(models.Model):
             return self.get_temperature_display() if hasattr(self, 'get_temperature_display') else (self.temperature or "Warm")
 
         st_name = (self.stage.name if self.stage_id and self.stage else "").strip().lower()
-        adm_st = str(self.admission_status or "").strip().upper()
+        adm_st = str(self.deal_status or "").strip().upper()
         cd = self.custom_data or {}
         appt_st = str(cd.get("appointment_status") or "").strip().upper()
         raw_ds = str(cd.get("deal_status") or "").strip().upper()
@@ -1545,7 +1545,7 @@ class Lead(models.Model):
         cd = self.custom_data or {}
         tot = self.total_billed_amount
         st_name = (self.stage.name if self.stage_id and self.stage else "").strip().lower()
-        adm_st = str(self.admission_status or "").strip().upper()
+        adm_st = str(self.deal_status or "").strip().upper()
         appt_st = str(cd.get("appointment_status") or "").strip()
         appt_st_up = appt_st.upper()
         raw_ds = str(cd.get("deal_status") or "").strip().upper()
@@ -1888,7 +1888,7 @@ class Lead(models.Model):
         # AUTOMATIC DEAL STATUS RESOLUTION
         # ---------------------------------------------------------------------
         st_name = (self.stage.name if self.stage else "").strip().lower()
-        adm_st = str(self.admission_status or "").strip().upper()
+        adm_st = str(self.deal_status or "").strip().upper()
         cd = self.custom_data
         cd_apt = str(cd.get("appointment_status") or "").strip().lower()
         cd_ds = str(cd.get("deal_status") or "").strip().lower()
@@ -1902,8 +1902,9 @@ class Lead(models.Model):
 
         is_doc_cancelled = "doctor cancel" in cd_apt or "doctor reject" in cd_apt or st_name == "appointment cancelled"
 
-        # Check Lost Condition
-        is_lost_condition = not is_doc_cancelled and (
+        # Check Lost Condition (if user explicitly moved to an active non-lost stage, allow revival)
+        is_active_stage = bool(st_name) and st_name not in ("cancelled", "lost", "not interested", "rejected", "closed lost", "dropped", "dropout")
+        is_lost_condition = not is_doc_cancelled and not is_active_stage and (
             adm_st in ("LOST", "CANCELLED", "DROPOUT")
             or st_name in ("cancelled", "lost", "not interested", "rejected", "closed lost", "dropped", "dropout")
             or self.deal_status == DealStatus.LOST

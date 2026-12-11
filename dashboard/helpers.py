@@ -25,7 +25,7 @@ def filter_uncontacted_leads_ids(c_base, today=None):
     ).exclude(
         deal_status__in=[DealStatus.WON, DealStatus.LOST, 'WON', 'LOST', 'CLOSED']
     ).exclude(
-        admission_status__in=[AdmissionStatus.WON, 'ADMISSION_DONE', 'WON']
+        deal_status__in=[AdmissionStatus.WON, 'ADMISSION_DONE', 'WON']
     ).exclude(
         admission__isnull=False
     ).filter(

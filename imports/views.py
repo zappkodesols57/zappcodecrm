@@ -1023,7 +1023,6 @@ def _execute_campaign_leads_import(request, rows, campaign, target_hospital, ori
                         stage=lead_stage,
                         temperature=resolved_temp,
                         deal_status=lead_deal_status,
-                        admission_status="OPEN",
                         inquiry_date=inquiry_date or timezone.localdate(),
                         notes=notes,
                         custom_data=custom_data or {},
@@ -1310,7 +1309,7 @@ def _parse_row(row, cols, mapping, user=None):
         "temperature": "WARM", "inquiry_date": inquiry_date,
         "notes": combined_notes,
         "deal_status": "OPEN",
-        "admission_status": "NOT_APPLIED",
+        "deal_status": "NOT_APPLIED",
         "warnings": warnings,
     }
 
@@ -1481,7 +1480,7 @@ def run_import(request, pk):
                 campaign=campaign_obj,
                 assigned_to=parsed.get("assigned_user"),
                 temperature=parsed["temperature"], stage=default_stage,
-                deal_status=parsed["deal_status"], admission_status=parsed["admission_status"],
+                deal_status=parsed["deal_status"],
                 inquiry_date=parsed["inquiry_date"], source_category=cat, lead_source=src,
                 notes=parsed["notes"], created_by=request.user, hospital=user_hospital,
                 custom_data=custom_data_payload,
@@ -1743,9 +1742,9 @@ def export_leads(request):
         )
 
     # Admission Status filter (for Academy businesses)
-    adm_val = request.GET.get('admission_status', '').strip()
+    adm_val = request.GET.get('deal_status', '').strip()
     if adm_val:
-        leads = leads.filter(admission_status__iexact=adm_val)
+        leads = leads.filter(deal_status__iexact=adm_val)
 
     # Date range filters (Created Date & Inquiry Date)
     def _parse_date_input(val):
@@ -1809,7 +1808,7 @@ def export_leads(request):
                 'City': l.city, 'Course': str(l.course or ''),
                 'Lead Source': str(l.lead_source or ''), 'Campaign': str(l.campaign or ''),
                 'Stage': str(l.stage), 'Temperature': l.get_temperature_display(),
-                'Deal Status': l.get_deal_status_display(), 'Admission Status': l.get_admission_status_display(),
+                'Deal Status': l.get_deal_status_display(), 'Admission Status': l.get_deal_status_display(),
                 'Inquiry Date': l.inquiry_date.strftime('%d-%m-%Y') if l.inquiry_date else '', 'Assigned To': str(l.assigned_to or ''),
                 'Next Follow-up': l.next_followup_date.strftime('%d-%m-%Y') if l.next_followup_date else '', 
                 'Created At': l.effective_created_formatted or (timezone.localtime(l.created_at).strftime('%d-%m-%Y %H:%M') if l.created_at else ''),
@@ -2733,7 +2732,7 @@ def quick_import(request):
                     campaign=campaign_obj,
                     assigned_to=assigned_user,
                     temperature=resolved_temp, stage=row_stage,
-                    deal_status=row_deal_status, admission_status="NOT_APPLIED",
+                    deal_status=row_deal_status,
                     inquiry_date=inquiry_date, source_category=cat, lead_source=src,
                     notes=combined_notes, created_by=request.user, hospital=user_hospital,
                     custom_data=custom_data_payload,
@@ -2953,7 +2952,7 @@ def export_business_master_data(request):
                 "Lead Source": l.lead_source.name if l.lead_source else "",
                 "Assigned Counsellor": l.assigned_to.get_full_name() if l.assigned_to else "",
                 "Deal Status": l.get_deal_status_display(),
-                "Admission Status": l.get_admission_status_display(),
+                "Admission Status": l.get_deal_status_display(),
                 "Notes / Query": l.notes or "",
                 "Created At": l.effective_created_formatted or (timezone.localtime(l.created_at).strftime("%d-%m-%Y %H:%M") if l.created_at else ""),
             })

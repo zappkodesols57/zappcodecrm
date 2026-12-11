@@ -786,7 +786,7 @@ function applyAllDrilldownFilters() {
         activeChips.push({ key: 'status', label: `Status: ${tableHeaderFilters.status}` });
         filtered = filtered.filter(l => {
             const st = (l.appointment_status || l.status || 'Open').toLowerCase().trim();
-            const adm = (l.admission_status || '').toLowerCase().trim();
+            const adm = (l.deal_status || '').toLowerCase().trim();
             return st === selSt || adm === selSt;
         });
     }

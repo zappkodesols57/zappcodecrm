@@ -265,7 +265,7 @@ def installment_toggle_paid(request, pk):
             if won_stage:
                 lead.stage = won_stage
             lead.deal_status = DealStatus.WON
-            lead.admission_status = AdmissionStatus.WON
+            lead.deal_status = AdmissionStatus.WON
             cd["deal_status"] = "Won"
         else:
             pending_stage = (
@@ -361,7 +361,7 @@ def add_admission(request):
                 lead.course = course
                 lead.stage = admission_stage
                 lead.deal_status = DealStatus.WON
-                lead.admission_status = AdmissionStatus.WON
+                lead.deal_status = AdmissionStatus.WON
                 if assigned_counselor: lead.assigned_to = assigned_counselor
                 cd = lead.custom_data or {}
                 cd.update(custom_payload)
@@ -377,7 +377,6 @@ def add_admission(request):
                     stage=admission_stage,
                     temperature=LeadTemperature.HOT,
                     deal_status=DealStatus.WON,
-                    admission_status=AdmissionStatus.WON,
                     assigned_to=assigned_counselor or request.user,
                     created_by=request.user,
                     inquiry_date=admission_date,

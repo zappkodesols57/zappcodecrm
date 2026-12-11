@@ -391,7 +391,7 @@ def home(request):
         if val:
             leads = leads.filter(**{f"{field}_id": val})
 
-    for field in ["temperature", "deal_status", "admission_status"]:
+    for field in ["temperature", "deal_status", "deal_status"]:
         val = request.GET.get(field)
         if val:
             leads = leads.filter(**{field: val})
@@ -439,7 +439,7 @@ def home(request):
     sel_alt_str = today.strftime("%d-%m-%Y")
 
     admitted_or_booked_leads = leads.filter(
-        Q(admission_status="ADMISSION_DONE") | 
+        Q(deal_status="ADMISSION_DONE") | 
         Q(deal_status="WON") | 
         Q(admission__isnull=False) |
         Q(stage__name__icontains="admission") |
@@ -653,7 +653,7 @@ def home(request):
     # 9. Recent Activity Leads (sorted by updated_at descending, excluding lost/cancelled leads)
     recent_leads = leads.exclude(
         Q(deal_status=DealStatus.LOST) |
-        Q(admission_status__in=['LOST', 'CANCELLED']) |
+        Q(deal_status__in=['LOST', 'CANCELLED']) |
         Q(stage__name__icontains='lost') |
         Q(stage__name__icontains='cancel') |
         Q(temperature='FREEZE')

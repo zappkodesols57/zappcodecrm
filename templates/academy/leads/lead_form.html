@@ -270,7 +270,7 @@
 
       <!-- Hidden lifecycle state fields -->
       <input type="hidden" name="deal_status" id="id_deal_status" value="{{ form.instance.deal_status|default:'OPEN' }}">
-      <input type="hidden" name="admission_status" id="id_admission_status" value="{% if form.instance.admission_status and form.instance.admission_status != 'NEW' %}{{ form.instance.admission_status }}{% else %}OPEN{% endif %}">
+      <input type="hidden" name="deal_status" id="id_deal_status" value="{% if form.instance.deal_status and form.instance.deal_status != 'NEW' %}{{ form.instance.deal_status }}{% else %}OPEN{% endif %}">
       <input type="hidden" name="temperature" id="id_temperature" value="{{ form.instance.temperature|default:'HOT' }}">
 
       <!-- Section 1: Lead Information -->
@@ -1091,7 +1091,7 @@ document.addEventListener("DOMContentLoaded", function() {
   const stageSelect = document.getElementById("id_stage");
   const dealStatusInput = document.getElementById("id_deal_status");
   const tempInput = document.getElementById("id_temperature");
-  const admissionStatusInput = document.getElementById("id_admission_status");
+  const admissionStatusInput = document.getElementById("id_deal_status");
   const courseSelect = document.getElementById("id_course");
 
   const containerFollowup = document.getElementById("followupContainer");
@@ -1689,7 +1689,7 @@ document.addEventListener("DOMContentLoaded", function() {
       if (admBlk) admBlk.style.display = "block";
       if (billBlk) billBlk.style.display = "none";
       if (dealStatusInput) dealStatusInput.value = "INTERESTED";
-      if (admissionStatusInput) admissionStatusInput.value = "ADMISSION_DONE";
+      if (admissionStatusInput) admissionStatusInput.value = "OPEN";
       if (tempInput) tempInput.value = "HOT";
     }
     // 7. Add Payment -> Billing Details only

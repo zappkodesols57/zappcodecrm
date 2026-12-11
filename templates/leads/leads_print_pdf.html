@@ -142,7 +142,7 @@
         </td>
         {% endif %}
         <td>
-          {% if lead.deal_status == 'WON' or lead.admission_status == 'ADMISSION_DONE' or lead.custom_data.appointment_status == 'Payment Done' or 'Payment' in lead.custom_data.deal_status or lead.custom_data.total or lead.custom_data.total_paid %}
+          {% if lead.deal_status == 'WON' or lead.deal_status == 'ADMISSION_DONE' or lead.custom_data.appointment_status == 'Payment Done' or 'Payment' in lead.custom_data.deal_status or lead.custom_data.total or lead.custom_data.total_paid %}
             <span style="font-weight: 600; color: #16a34a;">Payment Done{% if lead.custom_data.total_paid or lead.custom_data.total %}: ₹{{ lead.custom_data.total_paid|default:lead.custom_data.total }}{% endif %}</span>
           {% elif lead.custom_data.appointment_status and lead.custom_data.appointment_status != 'Not Booked' and lead.custom_data.appointment_status != '' %}
             <span style="font-weight: 600; color: {% if lead.custom_data.appointment_status == 'Booked' %}#16a34a{% elif 'Cancel' in lead.custom_data.appointment_status or 'Not Int' in lead.custom_data.appointment_status %}#dc2626{% else %}#2563eb{% endif %};">
