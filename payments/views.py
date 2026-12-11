@@ -139,7 +139,7 @@ def payment_add(request, admission_id):
                 if won_stage:
                     lead.stage = won_stage
                 lead.deal_status = DealStatus.WON
-                lead.admission_status = AdmissionStatus.WON
+                lead.deal_status = AdmissionStatus.WON
                 cd["deal_status"] = "Won"
             else:
                 pending_stage = (

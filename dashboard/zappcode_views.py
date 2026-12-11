@@ -149,10 +149,10 @@ def management_home(request):
             filtered_leads = filtered_leads.filter(stage__name__iexact=stg_val)
     if request.GET.get("temperature"):
         filtered_leads = filtered_leads.filter(temperature=request.GET.get("temperature"))
-    if request.GET.get("admission_status"):
-        filtered_leads = filtered_leads.filter(admission_status=request.GET.get("admission_status"))
+    if request.GET.get("deal_status"):
+        filtered_leads = filtered_leads.filter(deal_status=request.GET.get("deal_status"))
     elif request.GET.get("deal_status"):
-        filtered_leads = filtered_leads.filter(Q(deal_status=request.GET.get("deal_status")) | Q(admission_status=request.GET.get("deal_status")))
+        filtered_leads = filtered_leads.filter(Q(deal_status=request.GET.get("deal_status")) | Q(deal_status=request.GET.get("deal_status")))
     if request.GET.get("assigned_to"):
         asg_val = request.GET.get("assigned_to").strip()
         if asg_val.isdigit():
@@ -226,7 +226,7 @@ def management_home(request):
     overdue = FollowUp.objects.filter(lead_id__in=lead_ids, followup_date__lt=today, followup_status="PENDING").count()
     
     admissions_filter = (
-        Q(admission_status="WON") | Q(deal_status="WON") | Q(stage__name__icontains="admission") | Q(admission__isnull=False)
+        Q(deal_status="WON") | Q(deal_status="WON") | Q(stage__name__icontains="admission") | Q(admission__isnull=False)
     )
     admissions_count = filtered_leads.filter(admissions_filter).distinct().count()
     visits_count = filtered_leads.filter(Q(stage__name__icontains="visit") | Q(custom_data__appointment_status__icontains="Visit")).count()

@@ -199,7 +199,7 @@ def refine_temperature(temperature, comment):
     return temperature
 
 
-def normalize_deal_status(raw, admission_status_raw=""):
+def normalize_deal_status(raw, deal_status_raw=""):
     if raw is None:
         return "OPEN"
     s = str(raw).strip().lower()
@@ -210,12 +210,12 @@ def normalize_deal_status(raw, admission_status_raw=""):
     if s == "done":
         return "WON"
     if s == "closed":
-        adm = str(admission_status_raw or "").strip().lower()
+        adm = str(deal_status_raw or "").strip().lower()
         return "WON" if "done" in adm else "LOST"
     return "OPEN"
 
 
-def normalize_admission_status(raw):
+def normalize_deal_status(raw):
     s = str(raw or "").strip().lower()
     if "done" in s:
         return "ADMISSION_DONE"

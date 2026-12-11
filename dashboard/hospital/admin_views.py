@@ -339,8 +339,8 @@ def hospital_admin_home(request):
                 Q(custom_data__total_paid__gt='0') |
                 Q(custom_data__total__gt='0') |
                 Q(custom_data__deal_status__icontains='won') |
-                Q(admission_status='WON') |
-                Q(admission_status='ADMISSION_DONE')
+                Q(deal_status='WON') |
+                Q(deal_status='ADMISSION_DONE')
             )
         elif ds_up == 'LOST':
             base_leads = base_leads.filter(
@@ -726,8 +726,8 @@ def hospital_admin_home(request):
 
     # 6. Admitted Patients: Count of IPD admitted patients (either via Admission model or IPD bill / stage)
     admitted_qs = hospital_all_leads.filter(
-        Q(admission_status__in=['ADMISSION_DONE', 'ADMITTED', 'WON']) |
-        Q(custom_data__admission_status__icontains='admit') |
+        Q(deal_status__in=['ADMISSION_DONE', 'ADMITTED', 'WON']) |
+        Q(custom_data__deal_status__icontains='admit') |
         Q(custom_data__appointment_status__icontains='admit') |
         Q(stage__name__icontains='admit') |
         Q(stage__name__icontains='ipd') |
@@ -739,7 +739,7 @@ def hospital_admin_home(request):
     admitted_completed_qs = admitted_qs.filter(
         Q(deal_status=DealStatus.WON) |
         Q(stage__name__in=['Payment Done']) |
-        Q(admission_status='ADMISSION_DONE') |
+        Q(deal_status='ADMISSION_DONE') |
         Q(custom_data__appointment_status__icontains='done') |
         Q(custom_data__appointment_status__icontains='completed')
     ).distinct()
@@ -1362,7 +1362,7 @@ def nel_card_drilldown_api(request):
             ).exclude(
                 deal_status__in=[DealStatus.WON, DealStatus.LOST, 'WON', 'LOST', 'CLOSED']
             ).exclude(
-                admission_status__in=[AdmissionStatus.WON, 'ADMISSION_DONE', 'WON']
+                deal_status__in=[AdmissionStatus.WON, 'ADMISSION_DONE', 'WON']
             ).exclude(
                 admission__isnull=False
             )
@@ -1370,7 +1370,7 @@ def nel_card_drilldown_api(request):
             base_card_qs = hospital_qs.filter(uncontacted_q).exclude(
                 deal_status__in=[DealStatus.WON, DealStatus.LOST, 'WON', 'LOST', 'CLOSED']
             ).exclude(
-                admission_status__in=[AdmissionStatus.WON, 'ADMISSION_DONE', 'WON']
+                deal_status__in=[AdmissionStatus.WON, 'ADMISSION_DONE', 'WON']
             ).exclude(
                 admission__isnull=False
             )
@@ -1405,7 +1405,7 @@ def nel_card_drilldown_api(request):
         )
     elif card_type in ('opd_booked', 'won_leads'):
         base_card_qs = hospital_qs.filter(
-            Q(admission_status="ADMISSION_DONE") |
+            Q(deal_status="ADMISSION_DONE") |
             Q(deal_status=DealStatus.WON) |
             Q(admission__isnull=False) |
             Q(stage__name__icontains='admission') |
@@ -1431,7 +1431,7 @@ def nel_card_drilldown_api(request):
             hospital_qs.filter(
                 Q(custom_data__appointment_status__icontains='Book') |
                 Q(custom_data__appointment_status__icontains='Confirm') |
-                Q(admission_status='ADMISSION_DONE') |
+                Q(deal_status='ADMISSION_DONE') |
                 (Q(custom_data__total__isnull=False) & ~Q(custom_data__total__in=['0', '0.00', '', '0.0', 0, 0.0]))
             ).values_list('id', flat=True)
         )
@@ -1840,7 +1840,7 @@ def nel_card_drilldown_api(request):
 
         course_name = l.course.name if l.course else (cd.get('course') or '')
         stage_name = l.stage.name if l.stage else (cd.get('stage') or '')
-        admission_status_str = l.get_admission_status_display() if hasattr(l, 'get_admission_status_display') else str(l.admission_status or '')
+        deal_status_str = l.get_deal_status_display() if hasattr(l, 'get_deal_status_display') else str(l.deal_status or '')
 
         import urllib.parse
         entity_name = (l.hospital.name if l.hospital else "Zappcode Academy").strip()
@@ -1932,7 +1932,7 @@ def nel_card_drilldown_api(request):
             "department": dept,
             "course": course_name,
             "stage": stage_name,
-            "admission_status": admission_status_str,
+            "deal_status": deal_status_str,
             "is_hospital": is_hosp_lead,
             "business_name": l.hospital.name if l.hospital else "Zappcode Academy",
             "assigned_to": l.assigned_to.get_full_name() if l.assigned_to else "Unassigned",
@@ -2202,7 +2202,7 @@ def live_metrics_api(request):
             Q(custom_data__appointment_status__isnull=False, custom_data__appointment_status__icontains='Book') |
             Q(custom_data__appointment_status__isnull=False, custom_data__appointment_status__icontains='Confirm') |
             Q(deal_status__in=['WON', 'LOST']) |
-            Q(admission_status='ADMISSION_DONE') |
+            Q(deal_status='ADMISSION_DONE') |
             Q(stage__name__icontains='Lost') |
             Q(stage__name__icontains='Payment Done')
         )

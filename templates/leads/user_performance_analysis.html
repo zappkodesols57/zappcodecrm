@@ -377,9 +377,9 @@
             {% endif %}
           </td>
           <td>
-            {% if lead.admission_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' or lead.deal_status == 'BOOKING CONFIRMED' or lead.deal_status == 'PAYMENT DONE' %}
+            {% if lead.deal_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' or lead.deal_status == 'BOOKING CONFIRMED' or lead.deal_status == 'PAYMENT DONE' %}
               <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill">Won / Done</span>
-            {% elif lead.deal_status == 'LOST' or lead.admission_status == 'CANCELLED' %}
+            {% elif lead.deal_status == 'LOST' or lead.deal_status == 'CANCELLED' %}
               <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle rounded-pill">Lost</span>
             {% else %}
               <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill">{{ lead.stage.name|default:"Open" }}</span>

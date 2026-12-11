@@ -124,41 +124,41 @@ def academy_admin_home(request):
             leads = leads.filter(stage__name__iexact=stage_id)
 
     # 6. Status Filter (Admission Status / Deal Status)
-    status_val = request.GET.get("status") or request.GET.get("admission_status") or request.GET.get("deal_status")
+    status_val = request.GET.get("status") or request.GET.get("deal_status") or request.GET.get("deal_status")
     if status_val:
         s_up = status_val.strip().upper()
         if s_up == "WON":
             leads = leads.filter(
                 Q(deal_status=DealStatus.WON) |
-                Q(admission_status__in=["WON", "ADMISSION_DONE"]) |
+                Q(deal_status__in=["WON", "ADMISSION_DONE"]) |
                 Q(stage__name__icontains="admission") |
                 Q(stage__name__icontains="won")
             )
         elif s_up == "LOST":
             leads = leads.filter(
                 Q(deal_status=DealStatus.LOST) |
-                Q(admission_status__in=["LOST", "CANCELLED"]) |
+                Q(deal_status__in=["LOST", "CANCELLED"]) |
                 Q(stage__name__icontains="lost") |
                 Q(stage__name__icontains="cancel") |
                 Q(temperature=LeadTemperature.FREEZE)
             )
         elif s_up == "HOLD":
             leads = leads.filter(
-                Q(admission_status="HOLD") |
+                Q(deal_status="HOLD") |
                 Q(stage__name__icontains="hold")
             )
         elif s_up == "OPEN":
             leads = leads.filter(
                 Q(deal_status=DealStatus.OPEN) |
-                Q(admission_status="OPEN")
+                Q(deal_status="OPEN")
             ).exclude(
                 Q(deal_status=DealStatus.WON) | Q(deal_status=DealStatus.LOST)
             )
         else:
             leads = leads.filter(
-                Q(admission_status__iexact=status_val) |
                 Q(deal_status__iexact=status_val) |
-                Q(custom_data__admission_status__iexact=status_val) |
+                Q(deal_status__iexact=status_val) |
+                Q(custom_data__deal_status__iexact=status_val) |
                 Q(custom_data__deal_status__iexact=status_val)
             )
 
@@ -239,7 +239,7 @@ def academy_admin_home(request):
         leads = leads.filter(temperature=temp)
 
     # Count active filters
-    filter_keys = ["date_from", "date_to", "course", "trainer", "counselor", "assigned_to", "stage", "status", "admission_status", "deal_status", "lead_source", "source", "campaign", "city", "temperature", "q"]
+    filter_keys = ["date_from", "date_to", "course", "trainer", "counselor", "assigned_to", "stage", "status", "deal_status", "deal_status", "lead_source", "source", "campaign", "city", "temperature", "q"]
     active_filters_count = sum(1 for k in filter_keys if request.GET.get(k))
 
     # 10 Refined Academy KPIs (Matching Hospital Admin standard, strictly scoped to filtered leads)
@@ -254,7 +254,7 @@ def academy_admin_home(request):
     # 3. Admissions Booked / Confirmed
     admissions_booked = leads.filter(
         Q(deal_status=DealStatus.WON) | 
-        Q(admission_status="ADMISSION_DONE") | 
+        Q(deal_status="ADMISSION_DONE") | 
         Q(stage__name__icontains="admission") |
         Q(admission__isnull=False)
     ).distinct().count()
@@ -278,13 +278,13 @@ def academy_admin_home(request):
     # 6. Enrolled Students
     enrolled_students = leads.filter(
         Q(admission__isnull=False) |
-        Q(admission_status="ADMISSION_DONE")
+        Q(deal_status="ADMISSION_DONE")
     ).distinct().count()
 
     # 7. Won Leads (Payment / Enrollment Complete)
     won_leads = leads.filter(
         Q(deal_status=DealStatus.WON) |
-        Q(admission_status__in=["WON", "ADMISSION_DONE"])
+        Q(deal_status__in=["WON", "ADMISSION_DONE"])
     ).distinct().count()
 
     # 8. Follow-ups Pending
@@ -292,7 +292,7 @@ def academy_admin_home(request):
         Q(next_followup_date__lte=today) |
         Q(followups__followup_date__lte=today, followups__followup_status__in=["PENDING", "pending", FollowUpStatus.PENDING])
     ).exclude(
-        Q(deal_status=DealStatus.WON) | Q(deal_status=DealStatus.LOST) | Q(admission_status="LOST")
+        Q(deal_status=DealStatus.WON) | Q(deal_status=DealStatus.LOST) | Q(deal_status="LOST")
     ).distinct().count()
 
     # 9. Realized Revenue
@@ -322,7 +322,7 @@ def academy_admin_home(request):
     # 10. Lost Leads
     lost_leads = leads.filter(
         Q(deal_status=DealStatus.LOST) |
-        Q(admission_status__in=["LOST", "CANCELLED"]) |
+        Q(deal_status__in=["LOST", "CANCELLED"]) |
         Q(temperature=LeadTemperature.FREEZE) |
         Q(stage__name__icontains="lost") |
         Q(stage__name__icontains="cancel")

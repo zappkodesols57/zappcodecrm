@@ -95,8 +95,8 @@ def convert_admission(request, pk):
         if admission_stage:
             lead.stage = admission_stage
         lead.deal_status = DealStatus.WON
-        lead.admission_status = AdmissionStatus.WON
-        lead.save(update_fields=["stage", "deal_status", "admission_status"])
+        lead.deal_status = AdmissionStatus.WON
+        lead.save(update_fields=["stage", "deal_status", "deal_status"])
 
         adm = Admission.objects.create(
             lead=lead,
@@ -137,7 +137,7 @@ def convert_admission(request, pk):
 
 
 @login_required
-def update_admission_status(request, pk):
+def update_deal_status(request, pk):
     """
     Directly updates the admission status for Academy leads from the lead view/detail page.
     Automatically updates temperature to Freeze and stage to Cancelled if set to LOST.
@@ -152,10 +152,10 @@ def update_admission_status(request, pk):
         return redirect("leads:lead_detail", pk=pk)
 
     if request.method == "POST":
-        new_status = request.POST.get("admission_status", "").strip().upper()
+        new_status = request.POST.get("deal_status", "").strip().upper()
         if new_status in AdmissionStatus.values:
-            old_status_disp = lead.get_admission_status_display()
-            lead.admission_status = new_status
+            old_status_disp = lead.get_deal_status_display()
+            lead.deal_status = new_status
             
             if new_status == AdmissionStatus.LOST:
                 if lead.is_academy_industry:
@@ -199,9 +199,9 @@ def update_admission_status(request, pk):
                 lead=lead,
                 created_by=request.user,
                 activity_type=ActivityType.STAGE_CHANGE if hasattr(ActivityType, "STAGE_CHANGE") else "STAGE_CHANGE",
-                description=f"Admission status updated from {old_status_disp} to {lead.get_admission_status_display()}.",
+                description=f"Admission status updated from {old_status_disp} to {lead.get_deal_status_display()}.",
             )
-            messages.success(request, f"Admission status updated to {lead.get_admission_status_display()}.")
+            messages.success(request, f"Admission status updated to {lead.get_deal_status_display()}.")
         else:
             messages.error(request, "Invalid admission status selected.")
 
@@ -889,7 +889,7 @@ def payment_done_list(request):
     payment_done_condition = (
         Q(deal_status=DealStatus.WON)
         | Q(deal_status__in=[DealStatus.WON, "WON", "Payment Done", "PAYMENT DONE", "PAYMENT_DONE"])
-        | Q(admission_status__in=["WON", "ADMISSION_DONE", "PAYMENT_DONE"])
+        | Q(deal_status__in=["WON", "ADMISSION_DONE", "PAYMENT_DONE"])
         | (Q(custom_data__total__isnull=False) & ~Q(custom_data__total__in=["0", "0.00", "", "0.0", 0, 0.0]))
         | (Q(custom_data__total_paid__isnull=False) & ~Q(custom_data__total_paid__in=["0", "0.00", "", "0.0", 0, 0.0]))
         | (Q(custom_data__opd_bill__isnull=False) & ~Q(custom_data__opd_bill__in=["0", "0.00", "", "0.0", 0, 0.0]))
@@ -1103,11 +1103,24 @@ def handle_academy_lead_save(request, saved_lead, cd):
             created_by=request.user,
         )
 
+    # Revive lead if moved out of Cancelled/Lost to an active stage
+    if stage_name and stage_name not in ("cancelled", "lost"):
+        cd.pop("cancellation_reason", None)
+        if str(cd.get("deal_status") or "").lower() in ("lost", "cancelled"):
+            cd.pop("deal_status", None)
+        if saved_lead.deal_status == DealStatus.LOST:
+            saved_lead.deal_status = DealStatus.OPEN
+        if saved_lead.temperature == LeadTemperature.FREEZE:
+            saved_lead.temperature = LeadTemperature.WARM
+        if getattr(saved_lead, "custom_temperature", None) == "Freeze":
+            saved_lead.custom_temperature = "Warm"
+        if saved_lead.intent_level == "NOT_INTERESTED":
+            saved_lead.intent_level = "NORMAL_INTERESTED"
+
     # 1. Cancelled / Lost
-    elif stage_name in ("cancelled", "lost") or custom_reason:
+    elif stage_name in ("cancelled", "lost"):
         saved_lead.deal_status = DealStatus.LOST
         saved_lead.temperature = LeadTemperature.FREEZE
-        saved_lead.admission_status = AdmissionStatus.LOST
         if custom_reason:
             cd["cancellation_reason"] = custom_reason
 
@@ -1115,7 +1128,7 @@ def handle_academy_lead_save(request, saved_lead, cd):
     elif stage_name in ("admission & payment", "admission done", "payment done"):
         saved_lead.deal_status = DealStatus.WON
         saved_lead.temperature = LeadTemperature.HOT
-        saved_lead.admission_status = AdmissionStatus.WON
+        saved_lead.deal_status = AdmissionStatus.WON
 
         # Assign correct Academy stage based on balance
         if balance_val > 0:
@@ -1200,7 +1213,7 @@ def handle_academy_lead_save(request, saved_lead, cd):
     # 6. Follow up
     elif "follow" in stage_name or custom_fup:
         saved_lead.deal_status = DealStatus.OPEN
-        saved_lead.admission_status = AdmissionStatus.OPEN
+        saved_lead.deal_status = AdmissionStatus.OPEN
         if not saved_lead.stage or "lost" in (saved_lead.stage.name or "").lower() or "cancel" in (saved_lead.stage.name or "").lower():
             fu_stg = (
                 LeadStage.objects.filter(name__iexact="Follow up", is_active=True).first()

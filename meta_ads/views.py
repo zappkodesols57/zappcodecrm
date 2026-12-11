@@ -964,7 +964,7 @@ def campaign_dashboard(request):
     # Metrics for Top KPI Cards
     channel_total_count = active_channel_leads.count()
     channel_converted_count = active_channel_leads.filter(
-        Q(deal_status="WON") | Q(admission_status="ADMISSION_DONE") | Q(stage__name__icontains="Admission") | Q(stage__name__icontains="Payment") | Q(stage__name__icontains="Converted")
+        Q(deal_status="WON") | Q(deal_status="ADMISSION_DONE") | Q(stage__name__icontains="Admission") | Q(stage__name__icontains="Payment") | Q(stage__name__icontains="Converted")
     ).count()
     channel_conv_rate = round((channel_converted_count / channel_total_count * 100), 1) if channel_total_count else 0.0
 
@@ -1412,7 +1412,7 @@ def academy_campaign_analytics(request):
         def resolve_intent_fast(l):
             """Ultra-fast in-memory evaluation without triggering nested child DB queries."""
             st_name = (l.stage.name if l.stage else "").strip().lower()
-            adm_st = str(l.admission_status or "").strip().upper()
+            adm_st = str(l.deal_status or "").strip().upper()
             cd = l.custom_data or {}
             raw_ds = str(cd.get("deal_status") or "").strip().lower()
             appt_st = str(cd.get("appointment_status") or "").strip().lower()

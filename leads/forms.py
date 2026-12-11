@@ -14,7 +14,7 @@ class LeadForm(forms.ModelForm):
         fields = [
             "name", "mobile", "alternate_mobile", "email", "city", "state", "location",
             "education", "qualification", "graduation_year",
-            "course", "lead_type", "temperature", "intent_level", "stage", "deal_status", "admission_status", "inquiry_date",
+            "course", "lead_type", "temperature", "intent_level", "stage", "deal_status", "deal_status", "inquiry_date",
             "source_category", "lead_source", "campaign", "ad_platform", "campaign_id_text",
             "referral_type", "referral_person", "referral_contact", "referral_notes", "landing_page",
             "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
@@ -251,7 +251,7 @@ class LeadForm(forms.ModelForm):
             "temperature": "Select Temperature",
             "stage": "Select Stage",
             "deal_status": "Select Deal Status",
-            "admission_status": "Select Admission Status",
+            "deal_status": "Select Admission Status",
             "source_category": "Select Source Category",
             "lead_source": "Select Lead Source",
             "campaign": "Select Campaign",
@@ -385,9 +385,9 @@ class LeadForm(forms.ModelForm):
         today = timezone.localdate()
         max_year = today.year + 2
 
-        # Validate custom_followup_date from form POST
+        # Validate custom_followup_date from form POST (only when stage is an active Follow-up stage)
         custom_fup = self.data.get("custom_followup_date")
-        if custom_fup and str(custom_fup).strip():
+        if custom_fup and str(custom_fup).strip() and ("follow" in stg_name and "done" not in stg_name):
             try:
                 fup_d = datetime.strptime(str(custom_fup).strip(), "%Y-%m-%d").date()
                 if fup_d < today:
@@ -1651,7 +1651,7 @@ class HospitalLeadForm(forms.ModelForm):
         if has_payment or is_already_completed:
             from leads.models import DealStatus, AdmissionStatus, LeadStage
             instance.deal_status = DealStatus.WON
-            instance.admission_status = AdmissionStatus.WON
+            instance.deal_status = AdmissionStatus.WON
             cd['deal_status'] = 'Won (Payment Done)'
             cd['appointment_status'] = 'Payment Done'
             pd_stage = (

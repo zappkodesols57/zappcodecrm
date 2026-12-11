@@ -301,10 +301,10 @@
 
         <!-- Status Dropdown -->
         <div class="col-lg-2 col-md-4 col-sm-6">
-          <select name="admission_status" class="form-select form-select-sm no-tom-select">
+          <select name="deal_status" class="form-select form-select-sm no-tom-select">
             <option value="">{% if is_hospital_business %}All Deal Statuses{% else %}All Admission Statuses{% endif %}</option>
-            {% for val, label in admission_status_choices %}
-            <option value="{{ val }}" {% if val in selected_admission_statuses %}selected{% endif %}>{{ label }}</option>
+            {% for val, label in deal_status_choices %}
+            <option value="{{ val }}" {% if val in selected_deal_statuses %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
         </div>
@@ -480,11 +480,11 @@
             <span class="badge bg-light text-dark border" style="border-color: #cbd5e1 !important;">{{ lead.stage|default:"New" }}</span>
           </td>
           <td class="px-3">
-            {% if lead.admission_status == 'WON' or lead.admission_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' or lead.deal_status == 'PAYMENT DONE' %}
+            {% if lead.deal_status == 'WON' or lead.deal_status == 'ADMISSION_DONE' or lead.deal_status == 'WON' or lead.deal_status == 'PAYMENT DONE' %}
               <span class="badge bg-success-subtle text-success border border-success-subtle">Won</span>
-            {% elif lead.admission_status == 'HOLD' %}
+            {% elif lead.deal_status == 'HOLD' %}
               <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Hold</span>
-            {% elif lead.admission_status == 'LOST' or lead.admission_status == 'CANCELLED' or lead.deal_status == 'LOST' %}
+            {% elif lead.deal_status == 'LOST' or lead.deal_status == 'CANCELLED' or lead.deal_status == 'LOST' %}
               <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Lost</span>
             {% else %}
               <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Open</span>

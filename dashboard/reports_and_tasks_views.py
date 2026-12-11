@@ -460,7 +460,7 @@ def _compute_eod_report_metrics(user, report_date):
     ).filter(
         Q(stage__name__icontains="Admission") |
         Q(stage__name__icontains="Payment") |
-        Q(admission_status="WON")
+        Q(deal_status="WON")
     ).values_list('id', flat=True))
 
     admissions_today_cnt = len(today_adm_record_lead_ids | today_adm_stage_lead_ids)
@@ -471,7 +471,7 @@ def _compute_eod_report_metrics(user, report_date):
     ).exclude(
         deal_status="WON"
     ).exclude(
-        admission_status="WON"
+        deal_status="WON"
     ).exclude(
         stage__name__icontains="admission done"
     ).filter(
@@ -1204,7 +1204,7 @@ def export_daily_activity_leads(request):
             else:
                 adm_status_list.append("Payment Pending")
         else:
-            adm_status_list.append(lead.get_admission_status_display() or "Open")
+            adm_status_list.append(lead.get_deal_status_display() or "Open")
             if lead.stage and "payment" in lead.stage.name.lower():
                 adm_status_list.append(lead.stage.name)
         adm_payment_str = " | ".join(adm_status_list)
@@ -1401,7 +1401,7 @@ def view_daily_activity_leads(request):
             else:
                 adm_status_list.append("Payment Pending")
         else:
-            adm_status_list.append(lead.get_admission_status_display() or "Open")
+            adm_status_list.append(lead.get_deal_status_display() or "Open")
         status_str = " | ".join(adm_status_list)
 
         leads_data.append({
@@ -1590,7 +1590,7 @@ def export_daily_activity_pdf(request):
         remark_str = (latest_note.note if latest_note else (latest_fu.comment if (latest_fu and latest_fu.comment) else (lead.notes or "—")))[:80]
 
         course_str = lead.course.name if lead.course else (lead.custom_data.get('department') or lead.lead_type or "—")
-        status_str = "Admitted" if hasattr(lead, 'admission') and lead.admission else (lead.get_admission_status_display() or "Open")
+        status_str = "Admitted" if hasattr(lead, 'admission') and lead.admission else (lead.get_deal_status_display() or "Open")
 
         table_data.append([
             Paragraph(str(idx), td_center),
@@ -3229,7 +3229,7 @@ def call_history_view(request):
                 Q(custom_data__appointment_status__iexact='Done') |
                 Q(custom_data__appointment_status__iexact='Completed') |
                 Q(custom_data__appointment_status__icontains='Payment Done') |
-                Q(admission_status='ADMISSION_DONE') |
+                Q(deal_status='ADMISSION_DONE') |
                 Q(stage__name__iexact='Payment Done') |
                 Q(stage__name__iexact='Visited') |
                 Q(stage__name__iexact='Admission')
