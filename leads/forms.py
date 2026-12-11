@@ -397,9 +397,9 @@ class LeadForm(forms.ModelForm):
             except ValueError:
                 self.add_error(None, "Invalid follow-up date format.")
 
-        # Validate custom_visit_date
+        # Validate custom_visit_date (only when stage is Visit Planned)
         custom_visit = self.data.get("custom_visit_date")
-        if custom_visit and str(custom_visit).strip():
+        if custom_visit and str(custom_visit).strip() and "visit planned" in stg_name:
             try:
                 visit_d = datetime.strptime(str(custom_visit).strip(), "%Y-%m-%d").date()
                 if visit_d < today:
@@ -409,9 +409,9 @@ class LeadForm(forms.ModelForm):
             except ValueError:
                 self.add_error(None, "Invalid visit date format.")
 
-        # Validate custom_admission_date
+        # Validate custom_admission_date (only when stage is Admission Planned/Pending)
         custom_adm = self.data.get("custom_admission_date")
-        if custom_adm and str(custom_adm).strip():
+        if custom_adm and str(custom_adm).strip() and ("admission planned" in stg_name or "admission pending" in stg_name):
             try:
                 adm_d = datetime.strptime(str(custom_adm).strip(), "%Y-%m-%d").date()
                 if adm_d < today:
