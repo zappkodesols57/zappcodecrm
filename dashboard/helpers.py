@@ -40,13 +40,15 @@ def filter_uncontacted_leads_ids(c_base, today=None):
 
     lead_ids = [r['id'] for r in rows]
 
-    # Fast batch check for any FollowUp records in database for these leads (limit/slice safely)
-    from followups.models import FollowUp
+    # Fast batch check for any FollowUp, Note, or human NOTE Activity records in database for these leads
+    from followups.models import FollowUp, Note as LeadNote, Activity
     leads_with_followups = set()
     # Batch in chunks of 500 to prevent oversized SQL IN queries
     for i in range(0, len(lead_ids), 500):
         chunk = lead_ids[i:i+500]
         leads_with_followups.update(FollowUp.objects.filter(lead_id__in=chunk).values_list('lead_id', flat=True))
+        leads_with_followups.update(LeadNote.objects.filter(lead_id__in=chunk).values_list('lead_id', flat=True))
+        leads_with_followups.update(Activity.objects.filter(lead_id__in=chunk, activity_type='NOTE', created_by__isnull=False).values_list('lead_id', flat=True))
 
     terminal_statuses = {'booked', 'completed', 'payment done', 'payment pending', 'cancelled', 'visited', 'admission done', 'won', 'lost', 'not interested', 'follow up', 'follow-up', 'followup'}
     terminal_stages = {'admission done', 'complete', 'lost', 'cancelled', 'won', 'follow up', 'follow-up', 'followup'}
